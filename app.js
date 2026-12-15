@@ -109,6 +109,27 @@ const HADITHS = [
     { text: 'اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن', source: 'رواه الترمذي' },
 ];
 
+/* ---------- ٣ب) نصائح دينية: آيات وأحاديث بنصها ومصدرها ---------- */
+const TIPS = [
+    { kind: 'ayah', text: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ', ref: 'البقرة 152' },
+    { kind: 'ayah', text: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', ref: 'الرعد 28' },
+    { kind: 'ayah', text: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', ref: 'الشرح 5' },
+    { kind: 'ayah', text: 'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ إِنْ كُنْتُمْ مُؤْمِنِينَ', ref: 'آل عمران 139' },
+    { kind: 'ayah', text: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنْكَرِ', ref: 'العنكبوت 45' },
+    { kind: 'ayah', text: 'وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ', ref: 'الطلاق 3' },
+    { kind: 'ayah', text: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا', ref: 'البقرة 286' },
+    { kind: 'ayah', text: 'لَئِنْ شَكَرْتُمْ لَأَزِيدَنَّكُمْ', ref: 'إبراهيم 7' },
+    { kind: 'ayah', text: 'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', ref: 'البقرة 153' },
+    { kind: 'hadith', text: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى', ref: 'متفق عليه — البخاري 1، مسلم 1907' },
+    { kind: 'hadith', text: 'مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ وَمَا زَادَ اللَّهُ عَبْدًا بِعَفْوٍ إِلاَّ عِزًّا', ref: 'رواه مسلم 2588' },
+    { kind: 'hadith', text: 'وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُت', ref: 'متفق عليه — البخاري 6018، مسلم 47' },
+    { kind: 'hadith', text: 'وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَة', ref: 'متفق عليه — البخاري 2989، مسلم 1009' },
+    { kind: 'hadith', text: 'الدِّينُ النَّصِيحَة', ref: 'رواه مسلم 55' },
+    { kind: 'naseeha', text: 'خد عادة واحدة صغيرة والتزمها كل يوم، أحسن من خطة كبيرة بتوقف بعد أسبوع.', ref: 'نصيحة — مش حديث' },
+    { kind: 'naseeha', text: 'لو فاتك وردك، ارجع له في نفس اليوم بأقل حاجة تقدر عليها، ومتسيبهوش لبكرة.', ref: 'نصيحة — مش حديث' },
+    { kind: 'naseeha', text: 'قبل ما تبدأ أي عمل، جدّد النية لله. النية بتغيّر قيمة العمل كله.', ref: 'نصيحة — مش حديث' }
+];
+
 const SEASONS = {
     rajab: { id: 'rajab', name: 'رجب', theme: 'الزرع', line: 'رجب موسم الزرع: كل ذكر بذرة، والإناء بيشربها.', wird: { id: 's-rajab', text: 'أستغفر الله وأتوب إليه', target: 100 } },
     shaban: { id: 'shaban', name: 'شعبان', theme: 'السقي', line: 'شعبان موسم السقي: الإناء بيتملي شوية كل يوم.', wird: { id: 's-shaban', text: 'لا إله إلا الله', target: 100 } },
@@ -396,6 +417,12 @@ const DEFAULT_STATE = {
     prayerRemind: {},
     adhanSound: false,
 };
+
+function latn(value) {
+    return String(value === undefined || value === null ? '' : value).replace(/[\u0660-\u0669]/g, function (digit) {
+        return String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+    });
+}
 
 function dateKey(date) {
     return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
@@ -695,27 +722,11 @@ const TAB_ICONS = {
     qibla: '<circle cx="12" cy="12" r="8.4"/><path d="M12 12l3.4-3.9"/><circle cx="12" cy="12" r="1.3"/>',
     calendar: '<rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/>',
     khatma: '<path d="M4 7.4h6.6v12.2H4Z"/><path d="M13.4 7.4H20v12.2h-6.6Z"/><path d="M10.6 7.4 4 5.2M13.4 7.4 20 5.2"/>',
+    tips: '<path d="M12 3.6a5.4 5.4 0 0 1 3.2 9.7c-.6.5-.9 1.1-.9 1.7v.6H9.7v-.6c0-.6-.3-1.2-.9-1.7A5.4 5.4 0 0 1 12 3.6Z"/><path d="M10 18.6h4"/><path d="M10.6 21h2.8"/>',
+    profile: '<circle cx="12" cy="8.4" r="3.3"/><path d="M5.6 19.6c0-3.4 2.9-5.8 6.4-5.8s6.4 2.4 6.4 5.8"/>',
     owner: '<circle cx="12" cy="8.6" r="3.4"/><path d="M5.4 20c0-3.5 3-6 6.6-6s6.6 2.5 6.6 6"/>',
 };
 
-function tabsBar() {
-    const items = [
-        { id: 'today', label: 'اليوم' },
-        { id: 'tasbih', label: 'السبحة' },
-        { id: 'adhkar', label: 'الأذكار' },
-        { id: 'quran', label: 'القرآن' },
-        { id: 'qibla', label: 'القبلة' },
-        { id: 'calendar', label: 'التقويم' },
-        { id: 'khatma', label: 'الختمة' },
-    ];
-    if (isAdmin()) items.push({ id: 'owner', label: 'الإدارة' });
-    return '<nav class="tabs' + (isAdmin() ? ' tabs-8' : ' tabs-7') + '" aria-label="أقسام التطبيق">' + items.map(function (item) {
-        const on = tab === item.id;
-        return '<button class="tab' + (on ? ' active' : '') + '" data-act="tab" data-tab="' + item.id + '" aria-current="' + (on ? 'page' : 'false') + '">'
-            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICONS[item.id] || '') + '</svg>'
-            + '<span>' + item.label + '</span></button>';
-    }).join('') + '</nav>';
-}
 
 function hero(stateNow) {
     const season = seasonFor(new Date());
@@ -742,7 +753,6 @@ function hero(stateNow) {
         + '<div class="bar"><i style="width:' + Math.round(stage.progress * 100) + '%"></i></div>'
         + '<span class="hero-left">' + (stage.next ? 'باقي ' + stage.remaining + ' ذكر ويوصل ' + esc(stage.next) : 'الإناء مليان، ربنا يتقبل') + '</span>'
         + '</div><div class="dots">' + dots + '</div></div>'
-        + '<div class="hero-note">' + esc(season.season.line) + '</div>'
         + '</section>';
 }
 
@@ -824,7 +834,6 @@ function todayView() {
 
     return '<div class="head">'
         + '<h1>' + esc(APP_NAME) + '</h1>'
-        + '<span class="next-line">' + (next.tomorrow ? 'فجر بكرة ' : '') + next.name + ' ' + formatTime(next.minutes) + ' · ' + countdownLabel(left) + '</span>'
         + '<span class="sub">' + esc(todayLabel(now)) + '</span>'
         + '</div>'
         + hero(state)
@@ -838,7 +847,8 @@ function todayView() {
         + askBlock(state, now, times)
         + '<section class="card"><div class="card-head"><span class="label">صلوات النهاردة</span><span class="badge">' + prayedToday.length + ' من 5</span></div>'
         + prayerRows
-        + '<p class="muted">' + (prayedToday.length >= 5 ? 'الخمسة كاملين، ربنا يتقبل.' : 'فاضل ' + (5 - prayedToday.length) + ' من الخمسة.') + '</p></section>'
+        + '</section>'
+        + sectionsGrid()
         + '<section class="card"><div class="card-head"><span class="label">تسبيح بعد الصلاة</span><span class="badge">' + postTotal + ' من 3</span></div>'
         + '<div class="chips">' + postChips + '</div></section>'
         + '<section class="card"><div class="card-head"><span class="label">عدّاد الصدقة</span><span class="muted">النهاردة ' + (state.sadaqa[today] || 0) + ' مرة</span></div>'
@@ -847,16 +857,47 @@ function todayView() {
         + '<p class="verse">' + esc(verse.verse.text) + '</p><span class="source">' + esc(verse.verse.source) + '</span>'
         + '<div style="height:1px;background:var(--hairline)"></div>'
         + '<div class="card-head"><span class="label">حديث اليوم</span></div>'
-        + '<p class="verse" style="font-size:16px">' + esc(verse.hadith.text) + '</p><span class="source">' + esc(verse.hadith.source) + '</span></section>'
-        + '<section class="card"><div class="card-head"><span class="label">المدينة</span></div><div class="chips">'
+        + '<p class="verse" style="font-size:16px">' + esc(verse.hadith.text) + '</p><span class="source">' + esc(verse.hadith.source) + '</span></section>';
+}
+
+/* ---------- ١٠) شاشة السبحة ---------- */
+/* ---------- ٩ب) شبكة الأقسام (بدل شريط التابات) ---------- */
+const SECTIONS = [
+    { id: 'tasbih', name: 'السبحة', meta: '٣٣ قطرة والوعاء' },
+    { id: 'adhkar', name: 'الأذكار', meta: 'وردك اليومي' },
+    { id: 'quran', name: 'القرآن', meta: '١١٤ سورة وتلاوة' },
+    { id: 'qibla', name: 'القبلة', meta: 'اتجاه الكعبة' },
+    { id: 'calendar', name: 'التقويم', meta: 'هجري وميلادي' },
+    { id: 'khatma', name: 'الختمة', meta: 'خطة الورد' },
+    { id: 'tips', name: 'نصائح', meta: 'آيات وأحاديث' },
+    { id: 'profile', name: 'الملف', meta: 'بياناتك والإعدادات' },
+];
+
+function sectionsGrid() {
+    const items = SECTIONS.slice();
+    if (isAdmin()) items.push({ id: 'owner', name: 'الإدارة', meta: 'إحصائياتك' });
+    return '<div class="grid">' + items.map(function (item) {
+        return '<button class="grid-card' + (item.id === 'owner' ? ' wide' : '') + '" data-act="tab" data-tab="' + item.id + '">'
+            + '<span class="grid-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICONS[item.id] || '') + '</svg></span>'
+            + '<span class="grid-name">' + item.name + '</span>'
+            + '<span class="grid-meta">' + item.meta + '</span>'
+            + '<span class="grid-chev">‹</span>'
+            + '</button>';
+    }).join('') + '</div>';
+}
+
+/* ---------- ٩ج) شاشة الملف: بياناتك والإعدادات ---------- */
+function profileView() {
+    const me = state.user || { name: '', phone: '' };
+    return '<div class="head"><h1>الملف</h1><span class="sub">' + esc(me.name) + (me.phone ? ' · ' + esc(me.phone) : '') + '</span></div>'
+        + '<section class="card"><div class="card-head"><span class="label">المدينة</span><span class="badge">' + esc(cityOf(state).name) + '</span></div><div class="chips">'
         + CITIES.map(function (item) {
             return '<button class="chip' + (state.city === item.id ? ' active' : '') + '" data-act="city" data-id="' + item.id + '">' + esc(item.name) + '</button>';
         }).join('') + '</div>'
         + '<div class="card-head"><span class="label">تنبيه قبل الأذان</span></div><div class="chips">'
         + [0, 5, 10, 15].map(function (value) {
-            return '<button class="chip' + (state.remind === value ? ' active' : '') + '" data-act="remind" data-value="' + value + '">' + (value === 0 ? 'مقفول' : value + ' دقيقة') + '</button>';
-        }).join('') + '</div>'
-        + '</section>'
+            return '<button class="chip' + (state.remind === value ? ' active' : '') + '" data-act="remind" data-value="' + value + '">' + (value === 0 ? 'مقفول' : value + (value > 10 ? ' دقيقة' : ' دقايق')) + '</button>';
+        }).join('') + '</div></section>'
         + '<section class="card"><div class="card-head"><span class="label">أذان الحرم المكي</span>'
         + '<button class="chip' + (state.adhanSound ? ' active' : '') + '" data-act="adhan-toggle">' + (state.adhanSound ? 'لوحده' : 'مقفول') + '</button></div>'
         + '<div class="chips"><button class="btn gold small" data-act="adhan-play">▶ شغّل</button>'
@@ -870,45 +911,107 @@ function todayView() {
         + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span><span class="badge">' + syncShort() + '</span></div>'
         + '<div class="chips"><button class="btn gold small" data-act="install">ثبّت على الشاشة</button>'
         + (pushReady() ? '<button class="btn ghost small" data-act="notify">فعّل الإشعارات</button>' : '')
-        + '</div></section>';
+        + '<button class="btn ghost small" data-act="wipe">امسح بياناتي</button></div></section>';
 }
 
-/* ---------- ١٠) شاشة السبحة ---------- */
+/* ---------- ١٠) شاشة السبحة: ٣٣ قطرة على حبل، والوعاء تحتها ---------- */
+const ROUND = 33;
+let dropAnim = null;
+let roundFlash = 0;
+
+function dropPos(t) {
+    return { x: 12 + 296 * t, y: 22 + 70 * t * (1 - t) };
+}
+
+function pilePoint(index) {
+    const rows = [7, 6, 5, 5, 4, 3, 3];
+    let left = index;
+    let row = 0;
+    while (row < rows.length - 1 && left >= rows[row]) {
+        left -= rows[row];
+        row += 1;
+    }
+    const count = rows[row];
+    return { x: 160 - ((count - 1) * 10.6) / 2 + left * 10.6, y: 205 - row * 9.6 };
+}
+
+const DROP_PATH = 'M0 -7.4 C3.1 -2.6 5 0.4 5 2.9 A5 5 0 1 1 -5 2.9 C-5 0.4 -3.1 -2.6 0 -7.4 Z';
+
+function dropShape(x, y) {
+    return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')">'
+        + '<path d="' + DROP_PATH + '" fill="url(#t-gold)" stroke="rgba(249,231,182,0.45)" stroke-width="0.6"/></g>';
+}
+
+function tasbihScene() {
+    const inRound = (state.count || 0) % ROUND;
+    const flying = dropAnim && Date.now() - dropAnim.at < 760;
+    const flash = roundFlash && Date.now() - roundFlash < 1700;
+    let shown = flying ? dropAnim.prevShown : inRound;
+    if (flash) shown = ROUND;
+
+    const pending = Math.max(0, ROUND - shown);
+    let drops = '';
+    for (let k = 0; k < pending; k++) {
+        const point = dropPos((k + 0.5) / pending);
+        if (flying && k === 0) {
+            const to = pilePoint(shown);
+            drops += '<g transform="translate(' + point.x.toFixed(1) + ',' + point.y.toFixed(1) + ')">'
+                + '<g class="droplet-fly" style="--dx:' + (to.x - point.x).toFixed(1) + 'px;--dy:' + (to.y - point.y).toFixed(1) + 'px">'
+                + '<path d="' + DROP_PATH + '" fill="url(#t-gold)"/></g></g>';
+        } else {
+            drops += dropShape(point.x, point.y);
+        }
+    }
+
+    let beads = '';
+    for (let i = 0; i < shown; i++) {
+        const bead = pilePoint(i);
+        beads += '<circle cx="' + bead.x.toFixed(1) + '" cy="' + bead.y.toFixed(1) + '" r="4.3" fill="url(#t-gold)"/>';
+    }
+
+    return '<svg viewBox="0 0 320 250" role="img" aria-label="حبل فيه ' + pending + ' قطرة، والوعاء فيه ' + shown + '">'
+        + '<defs>'
+        + '<linearGradient id="t-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f9e7b6"/><stop offset="45%" stop-color="#dcb058"/><stop offset="100%" stop-color="#a87c28"/></linearGradient>'
+        + '<linearGradient id="t-gold-soft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0d79a"/><stop offset="100%" stop-color="#b8892f"/></linearGradient>'
+        + '<linearGradient id="t-string" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#a87c28" stop-opacity="0.2"/><stop offset="50%" stop-color="#f0d79a" stop-opacity="0.9"/><stop offset="100%" stop-color="#a87c28" stop-opacity="0.2"/></linearGradient>'
+        + '<radialGradient id="t-glass" cx="0.38" cy="0.24" r="0.85"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/><stop offset="45%" stop-color="#ffe9bf" stop-opacity="0.08"/><stop offset="100%" stop-color="#1c0409" stop-opacity="0.4"/></radialGradient>'
+        + '<radialGradient id="t-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" stop-color="#f0d79a" stop-opacity="0.22"/><stop offset="100%" stop-color="#f0d79a" stop-opacity="0"/></radialGradient>'
+        + '</defs>'
+        + '<path d="M12 22 Q160 92 308 22" fill="none" stroke="url(#t-string)" stroke-width="1.4"/>'
+        + drops
+        + '<ellipse cx="160" cy="172" rx="78" ry="52" fill="url(#t-glow)"/>'
+        + '<path d="M116 128 C104 160, 108 206, 160 212 C212 206, 216 160, 204 128 Z" fill="url(#t-glass)" stroke="url(#t-gold-soft)" stroke-width="2.8"/>'
+        + '<path d="M128 142 C121 166, 125 192, 139 204" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3.4" stroke-linecap="round"/>'
+        + beads
+        + '<ellipse cx="160" cy="128" rx="44" ry="8" fill="#2b060e" fill-opacity="0.32"/>'
+        + '<ellipse cx="160" cy="128" rx="44" ry="8" fill="none" stroke="url(#t-gold-soft)" stroke-width="2.8"/>'
+        + '<path d="M130 210 L190 210 L182 226 L138 226 Z" fill="url(#t-gold)" opacity="0.94"/>'
+        + '<ellipse cx="160" cy="226" rx="22" ry="4" fill="#a87c28" opacity="0.45"/>'
+        + '</svg>';
+}
+
 function tasbihView() {
     const dhikr = TASBIH.find(function (item) { return item.value === state.dhikr; }) || TASBIH[0];
-    const target = state.target;
-    const progress = target > 0 ? (state.count % target) / target : 0;
-    const circumference = 2 * Math.PI * 46;
-    const dash = (progress * circumference).toFixed(1) + ' ' + circumference.toFixed(1);
     const today = dateKey(new Date());
     const todayForDhikr = state.adhkar[today + '|d-' + dhikr.value] || 0;
-    const rounds = target > 0 ? Math.floor((state.count || 0) / target) + 1 : 0;
-    const inRound = target > 0 ? (state.count || 0) % target : (state.count || 0);
-    const beadsShown = target > 0 ? Math.min(target, 33) : 33;
-    const filledBeads = target > 0 ? Math.round((inRound / target) * beadsShown) : 0;
-    let beadRow = '';
-    for (let i = 0; i < beadsShown; i++) beadRow += '<i class="b' + (i < filledBeads ? ' on' : '') + '"></i>';
-    return '<div class="head"><h1>السبحة</h1><span class="sub">كل ذكر بينزّل خرزة في الوعاء.</span></div>'
-        + '<section class="card"><div class="card-head"><span class="label">عدّاد الذكر</span><span class="badge">النهاردة ' + todayForDhikr + '</span></div>'
-        + '<h2>' + dhikr.label + '</h2>'
-        + '<div class="chips">' + TASBIH.map(function (item) {
+    const inRound = (state.count || 0) % ROUND;
+    const rounds = Math.floor((state.count || 0) / ROUND) + 1;
+    const flash = roundFlash && Date.now() - roundFlash < 1700;
+    return '<div class="head"><h1>السبحة</h1><span class="sub">دوس على القطرة تنزل في الوعاء</span></div>'
+        + '<section class="card tight"><div class="chips">' + TASBIH.map(function (item) {
             return '<button class="chip' + (state.dhikr === item.value ? ' active' : '') + '" data-act="dhikr" data-value="' + item.value + '">' + item.label + '</button>';
         }).join('') + '</div></section>'
-        + '<section class="card"><div class="card-head"><span class="label">' + (target > 0 ? inRound + '/' + target : String(state.count)) + '</span><span class="badge">الجولات: ' + rounds + '</span></div>'
-        + '<div class="bead-row">' + beadRow + '</div></section>'
-        + '<section class="card"><div class="tap-wrap"><button class="tap" data-act="tap" aria-label="' + dhikr.label + '، العدّاد ' + state.count + '">'
-        + '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-dasharray="' + dash + '"/></svg>'
-        + '<span class="tap-count">' + state.count + '</span><span class="tap-hint">دوس</span>'
-        + '</button></div>'
-        + '<div class="card-head"><span class="muted">' + (target > 0 ? state.count + ' من ' + target : 'مفتوح — ' + state.count) + '</span>'
-        + '<button class="btn ghost small" data-act="reset">صفر العدّاد</button></div>'
-        + '<div class="card-head"><span class="label">الهدف</span></div>'
-        + '<div class="chips">'
-        + [33, 100, 0].map(function (value) {
-            return '<button class="chip' + (state.target === value ? ' active' : '') + '" data-act="target" data-value="' + value + '">' + (value === 0 ? 'مفتوح' : value) + '</button>';
-        }).join('') + '</div></section>'
-        + '<section class="card"><div class="card-head"><span class="label">إجمالي الذكر</span><span class="badge">' + state.total + '</span></div>'
-        + '<p class="muted">كل ذكر بتقوله بيتحسب في الإجمالي وفي سلسلة الأيام، وبيظهر في الوعاء اللي فوق.</p></section>';
+        + '<section class="card scene"><button class="tasbih-scene" data-act="tap" aria-label="' + dhikr.label + '، الوعاء فيه ' + inRound + ' من ' + ROUND + '">'
+        + tasbihScene()
+        + '<span class="scene-num">' + (flash ? ROUND : inRound) + '</span>'
+        + '<span class="scene-hint">' + (flash ? 'الجولة خلصت، ربنا يتقبل' : 'من ' + ROUND + ' · الجولة ' + rounds) + '</span>'
+        + '</button></section>'
+        + '<section class="card tight"><div class="stat-row">'
+        + '<div><b>' + todayForDhikr + '</b><span>النهاردة</span></div>'
+        + '<div><b>' + state.total + '</b><span>إجمالي الذكر</span></div>'
+        + '<div><b>' + (streakOf(state.days) || 0) + '</b><span>أيام ورا بعض</span></div>'
+        + '</div>'
+        + '<div class="chips"><button class="btn ghost small" data-act="reset">صفّر العدّاد</button></div></section>';
 }
 
 /* ---------- ١١) شاشة الأذكار ---------- */
@@ -965,13 +1068,10 @@ function adhkarListView(today) {
             + '</button>';
     }).join('');
     const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
-    return '<div class="head"><h1>الأذكار</h1><span class="sub">كل ذكر بيتحسب لوحده، والعدّاد بيتصفّر مع يوم جديد.</span></div>'
-        + '<section class="card favorite">'
-        + '<div class="fav-top"><span class="fav-icon">' + icon('book') + '</span><div><div class="fav-name">الأذكار المفضلة</div>'
-        + '<div class="fav-meta">قراءة اليوم ' + doneAll + '/' + totalAll + '</div></div></div>'
-        + '<div class="bar"><i style="width:' + pctAll + '%"></i></div>'
-        + '</section>'
-        + '<section class="card"><div class="card-head"><span class="label">قائمة الأذكار</span><span class="badge">' + Object.keys(ADHKAR_SETS).length + '</span></div>'
+    return '<div class="head"><h1>الأذكار</h1><span class="sub">قراءة اليوم ' + doneAll + ' من ' + totalAll + '</span></div>'
+        + '<section class="card tight"><div class="card-head"><span class="label">إنجاز النهاردة</span><span class="badge">' + pctAll + '%</span></div>'
+        + '<div class="bar"><i style="width:' + pctAll + '%"></i></div></section>'
+        + '<section class="card"><div class="card-head"><span class="label">المجموعات</span><span class="badge">' + Object.keys(ADHKAR_SETS).length + ' مجموعات</span></div>'
         + '<div class="set-list">' + rows + '</div></section>';
 }
 
@@ -991,8 +1091,32 @@ function adhkarView() {
     }).join('');
     return '<div class="head"><button class="back" data-act="adhkar-back">‹ كل الأذكار</button>'
         + '<h1>' + esc(set.label) + '</h1><span class="sub">قراءة اليوم ' + prog.done + '/' + prog.total + '</span></div>'
-        + '<section class="card">' + items + '</section>'
-        + '<p class="muted" style="padding:0 4px">العدّاد بيتصفّر لوحده مع يوم جديد.</p>';
+        + '<section class="card">' + items + '</section>';
+}
+
+/* ---------- ١١ب) نصائح دينية ---------- */
+let tipsFilter = 'all';
+
+function tipsView() {
+    const kinds = [
+        { id: 'all', label: 'الكل' },
+        { id: 'ayah', label: 'آيات' },
+        { id: 'hadith', label: 'أحاديث' },
+        { id: 'naseeha', label: 'نصائح' },
+    ];
+    const labelOf = { ayah: 'آية', hadith: 'حديث', naseeha: 'نصيحة' };
+    const items = TIPS.filter(function (tip) { return tipsFilter === 'all' || tip.kind === tipsFilter; });
+    const cards = items.map(function (tip) {
+        return '<div class="tip ' + tip.kind + '">'
+            + '<span class="tip-kind">' + labelOf[tip.kind] + '</span>'
+            + '<p class="tip-text">' + esc(tip.text) + '</p>'
+            + '<span class="tip-ref">' + esc(tip.ref) + '</span></div>';
+    }).join('');
+    return '<div class="head"><h1>نصائح دينية</h1><span class="sub">' + TIPS.length + ' نصيحة، وكل واحدة بمصدرها</span></div>'
+        + '<section class="card tight"><div class="chips">' + kinds.map(function (kind) {
+            return '<button class="chip' + (tipsFilter === kind.id ? ' active' : '') + '" data-act="tips-filter" data-kind="' + kind.id + '">' + kind.label + '</button>';
+        }).join('') + '</div></section>'
+        + '<section class="card">' + cards + '</section>';
 }
 
 /* ---------- ١٢) شاشة الختمة ---------- */
@@ -1024,7 +1148,7 @@ function khatmaView() {
         + '<section class="card"><div class="card-head"><span class="label">الخطة</span><span class="badge">' + doneCount + ' من ' + JUZ_PER_KHATMA + ' جزء</span></div>'
         + '<div class="bar" style="background:rgba(36,26,23,0.08)"><i style="width:' + percent + '%"></i></div>'
         + '<p class="muted">' + (start ? 'بدأت ' + prettyDate(start) + (finishLabel(start, perMonth) ? ' · بتخلص ' + finishLabel(start, perMonth) : '') : 'لسه مبدأتش') + '</p>'
-        + '<p class="muted">الورد مقسوم على 30 جزء، والجزء حوالي ' + PAGES_PER_JUZ + ' صفحة. لو غيّرت الخطة، الحساب بيبدأ من أول يوم تاني.</p></section>';
+        + '</section>';
 }
 
 /* ---------- ١٣) شاشة المالك ---------- */
@@ -1045,12 +1169,8 @@ function ownerView() {
     }).join('');
     const me = state.user || { name: '', phone: '' };
     return '<div class="head"><h1>الإدارة</h1><span class="sub">' + esc(me.name) + (me.phone ? ' · ' + esc(me.phone) : '') + '</span></div>'
-        + '<section class="card"><div class="card-head"><span class="label">أرقامك</span></div>' + rows + '</section>'
-        + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span></div>'
-        + '<div class="install"><span>ثبّت التطبيق على الشاشة الرئيسية.</span><button class="btn gold small" data-act="install">ثبّت</button></div>'
-        + '<button class="btn small" data-act="notify">فعّل إشعارات الموبايل</button>'
-        + '<p class="muted">' + syncNote() + '</p>'
-        + '<button class="btn ghost small" data-act="wipe">امسح كل بياناتي من الجهاز</button></section>';
+        + '<section class="card"><div class="card-head"><span class="label">إحصائياتك</span></div>' + rows + '</section>'
+        ;
 }
 
 /* ---------- ١٣ب) شاشة التقويم ---------- */
@@ -1094,7 +1214,7 @@ function calendarView() {
         const key = dateKey(date);
         const h = hijriParts(date);
         const cls = 'cal-cell' + (key === selK ? ' sel' : '') + (key === todayK ? ' today' : '');
-        cells += '<button class="' + cls + '" data-act="cal-day" data-key="' + key + '"><b>' + d + '</b><i>' + h.day + '</i></button>';
+        cells += '<button class="' + cls + '" data-act="cal-day" data-key="' + key + '"><b>' + d + '</b><i>' + latn(h.day) + '</i></button>';
     }
 
     const prayerRows = PRAYERS.map(function (prayer) {
@@ -1114,7 +1234,7 @@ function calendarView() {
         dayOptions += '<option value="' + d + '"' + (d === selHijri.day ? ' selected' : '') + '>' + d + '</option>';
     }
 
-    return '<div class="head"><h1>التقويم</h1><span class="sub">هجري وميلادي والمواقيت، في شاشة واحدة.</span></div>'
+    return '<div class="head"><h1>التقويم</h1><span class="sub">' + esc(hijriLabel(selDate)) + '</span></div>'
         + '<section class="card">'
         + '<div class="cal-head"><button class="cal-nav" data-act="cal-prev" aria-label="الشهر اللي فات">›</button>'
         + '<div class="cal-title"><b>' + esc(gMonth) + '</b><span>' + esc(HIJRI_MONTHS[hMid.month - 1] || '') + ' · ' + hMid.year + '</span></div>'
@@ -1204,10 +1324,10 @@ function qiblaView() {
         + '<circle cx="100" cy="100" r="96" class="c-ring"/>'
         + '<circle cx="100" cy="100" r="84" class="c-ring-2"/>'
         + '<g class="c-ticks">' + ticks + '</g>'
-        + '<text x="100" y="40" class="c-letter">N</text>'
-        + '<text x="100" y="168" class="c-letter">S</text>'
-        + '<text x="166" y="105" class="c-letter">E</text>'
-        + '<text x="34" y="105" class="c-letter">W</text>'
+        + '<text x="100" y="42" class="c-letter">ش</text>'
+        + '<text x="100" y="170" class="c-letter">ج</text>'
+        + '<text x="168" y="107" class="c-letter">ق</text>'
+        + '<text x="32" y="107" class="c-letter">غ</text>'
         + '<g id="qibla-needle" transform="rotate(' + rotation.toFixed(1) + ' 100 100)">'
         + '<polygon points="100,24 93,100 107,100" class="c-needle"/>'
         + '<circle cx="100" cy="29" r="6.5" class="c-kaaba"/>'
@@ -1222,7 +1342,7 @@ function qiblaView() {
         + (hasHeading
             ? '<p class="muted">لف الموبايل ببطء لحد ما السهم الذهبي يبقى لفوق، وبعدها ابقى في نفس الاتجاه.</p>'
             : '<button class="btn gold wide" data-act="qibla-on">شغّل البوصلة</button>'
-                + '<p class="muted">لو البوصلة مشتغلتش، زاوية القبلة من الشمال هنا ' + Math.round(bearing) + ' درجة — لف الموبايل لحد ما السهم الذهبي يبقى في الاتجاه ده.</p>')
+                + '<p class="muted">مش لاقي بوصلة؟ القبلة على ' + Math.round(bearing) + '° من الشمال.</p>')
         + '</section>';
 }
 
@@ -1405,10 +1525,24 @@ function quranReader() {
         + '<section class="card quran-body">' + ayahs + '</section>';
 }
 
+function quranRows() {
+    const rows = quranList.filter(function (surah) {
+        if (!quranFilter) return true;
+        return surah.name.indexOf(quranFilter) >= 0 || String(surah.number) === quranFilter;
+    }).map(function (surah) {
+        return '<button class="set-row" data-act="quran-open" data-n="' + surah.number + '">'
+            + '<span class="set-icon surah-num">' + surah.number + '</span>'
+            + '<span class="set-body"><span class="set-name">' + esc(surah.name) + '</span>'
+            + '<span class="set-meta">' + surah.numberOfAyahs + ' آية · ' + (surah.revelationType === 'Medinan' ? 'مدنية' : 'مكية') + '</span></span>'
+            + '<span class="set-chev">‹</span></button>';
+    }).join('');
+    return rows || '<p class="muted">مفيش سورة بالاسم ده.</p>';
+}
+
 function quranView() {
     if (quranOpen) return quranReader();
     if (!quranLoaded && !quranBusy) fetchSurahs();
-    const head = '<div class="head"><h1>القرآن</h1><span class="sub">114 سورة · نص عثماني وتلاوة آية آية.</span></div>';
+    const head = '<div class="head"><h1>القرآن</h1><span class="sub">114 سورة · نص عثماني وتلاوة</span></div>';
     if (quranBusy) return head + '<section class="card"><p class="muted">بيحمّل…</p></section>';
     if (quranFailed) {
         return head + '<section class="card"><p class="muted">' + esc(quranFailed) + '</p>'
@@ -1423,21 +1557,10 @@ function quranView() {
         for (let i = 1; i <= 30; i++) chips += '<button class="chip" data-act="quran-juz" data-n="' + i + '">' + i + '</button>';
         return head + modes + '<section class="card"><div class="card-head"><span class="label">اختار الجزء</span></div><div class="chips">' + chips + '</div></section>';
     }
-    const rows = quranList.filter(function (surah) {
-        if (!quranFilter) return true;
-        return surah.name.indexOf(quranFilter) >= 0 || String(surah.number) === quranFilter;
-    }).map(function (surah) {
-        return '<button class="set-row" data-act="quran-open" data-n="' + surah.number + '">'
-            + '<span class="set-icon surah-num">' + surah.number + '</span>'
-            + '<span class="set-body"><span class="set-name">' + esc(surah.name) + '</span>'
-            + '<span class="set-meta">' + surah.numberOfAyahs + ' آية · ' + (surah.revelationType === 'Medinan' ? 'مدنية' : 'مكية') + '</span></span>'
-            + '<span class="set-chev">‹</span></button>';
-    }).join('');
     return head + modes
-        + '<section class="card tight"><div class="field"><label for="q-search">دوّر على سورة</label>'
-        + '<input id="q-search" type="search" placeholder="اسم السورة أو رقمها" value="' + esc(quranFilter) + '"></div>'
-        + '<button class="btn ghost small" data-act="quran-find">بحث</button></section>'
-        + '<section class="card"><div class="set-list">' + rows + '</div></section>';
+        + '<section class="card tight"><div class="field">'
+        + '<input id="q-search" type="search" placeholder="دوّر على سورة بالاسم أو الرقم" aria-label="بحث في السور" value="' + esc(quranFilter) + '"></div></section>'
+        + '<section class="card"><div class="set-list" id="q-list">' + quranRows() + '</div></section>';
 }
 
 /* ---------- ١٣و) صوت الأذان ---------- */
@@ -1697,7 +1820,7 @@ const appEl = document.getElementById('app');
 let tab = 'today';
 try {
     const requestedTab = new URLSearchParams(location.search).get('tab');
-    if (requestedTab && ['today', 'tasbih', 'adhkar', 'quran', 'qibla', 'calendar', 'khatma', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
+    if (requestedTab && ['today', 'tasbih', 'adhkar', 'tips', 'quran', 'qibla', 'calendar', 'khatma', 'profile', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
 } catch (e) {}
 let adhkarSet = 'list';
 let prayNow = false;
@@ -1716,13 +1839,18 @@ function render() {
     const body = !state.user ? signupView()
         : tab === 'tasbih' ? tasbihView()
             : tab === 'adhkar' ? adhkarView()
+                : tab === 'tips' ? tipsView()
                 : tab === 'quran' ? quranView()
                     : tab === 'qibla' ? qiblaView()
                     : tab === 'calendar' ? calendarView()
                         : tab === 'khatma' ? khatmaView()
-                            : tab === 'owner' ? ownerView()
-                                : todayView();
-    appEl.innerHTML = (flash ? '<div class="note">' + esc(flash) + '</div>' : '') + body + (state.user ? tabsBar() : '');
+                            : tab === 'profile' ? profileView()
+                                : tab === 'owner' ? ownerView()
+                                    : todayView();
+    const back = state.user && tab !== 'today'
+        ? '<div class="sheet-bar"><button class="back" data-act="home">‹ كل الأقسام</button></div>'
+        : '';
+    appEl.innerHTML = (flash ? '<div class="note">' + esc(flash) + '</div>' : '') + back + body;
     pulse = 0;
 }
 
@@ -1761,6 +1889,18 @@ document.addEventListener('click', function (event) {
         handleSignup();
         return;
     }
+    if (act === 'home') {
+        tab = 'today';
+        flash = '';
+        render();
+        window.scrollTo(0, 0);
+        return;
+    }
+    if (act === 'tips-filter') {
+        tipsFilter = el.getAttribute('data-kind') || 'all';
+        render();
+        return;
+    }
     if (act === 'tab') {
         tab = el.getAttribute('data-tab');
         flash = '';
@@ -1769,7 +1909,14 @@ document.addEventListener('click', function (event) {
         return;
     }
     if (act === 'tap') {
+        const before = (state.count || 0) % ROUND;
+        dropAnim = { idx: before, prevShown: before, at: Date.now() };
         state.count = (state.count || 0) + 1;
+        if (state.count % ROUND === 0) {
+            roundFlash = Date.now();
+            setTimeout(function () { roundFlash = 0; render(); }, 1750);
+        }
+        setTimeout(function () { dropAnim = null; render(); }, 700);
         const key = today + '|d-' + (state.dhikr || 'subhan');
         state.adhkar[key] = (state.adhkar[key] || 0) + 1;
         state = bump(state, 1);
@@ -2128,6 +2275,14 @@ function checkReminders() {
     try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify(store)); } catch (e) {}
     notify(next.name + ' بعد ' + state.remind + ' دقيقة', 'أذان ' + next.name + ' ' + formatTime(next.minutes) + ' — ' + city.name);
 }
+
+/* ---------- ١٦ب) بحث السور وهو بيكتب ---------- */
+document.addEventListener('input', function (event) {
+    if (!event.target || event.target.id !== 'q-search') return;
+    quranFilter = String(event.target.value || '').trim();
+    const box = document.getElementById('q-list');
+    if (box) box.innerHTML = quranRows();
+});
 
 /* ---------- ١٧) التشغيل ---------- */
 initFirebase();
