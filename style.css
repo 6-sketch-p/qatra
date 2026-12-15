@@ -1414,3 +1414,288 @@ body {
 .tabs.tabs-8 {
     grid-template-columns: repeat(8, minmax(0, 1fr));
 }
+
+/* ---------- صقل العرض للجمهور ---------- */
+.card-head .label {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.head h1 {
+    font-size: 27px;
+    letter-spacing: -0.2px;
+}
+
+.head .sub {
+    line-height: 1.65;
+}
+
+.card h2 {
+    font-size: 20px;
+}
+
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    text-align: center;
+    padding: 2px 0;
+}
+
+.stat-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stat-row b {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--burgundy);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-row span {
+    font-size: 11.5px;
+    color: var(--ink-2);
+}
+
+.set-body .mini-bar {
+    max-width: none;
+    height: 5px;
+    margin-top: 2px;
+}
+
+.mini-bar > i {
+    background: linear-gradient(90deg, var(--gold), var(--gold-deep));
+}
+
+.set-meta {
+    font-size: 12px;
+}
+
+.compass .c-letter {
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.prayer-time {
+    font-variant-numeric: tabular-nums;
+}
+
+.set-list p.muted {
+    padding: 10px 2px;
+}
+
+.tabs.tabs-8 .tab {
+    font-size: 11.5px;
+    padding: 10px 0;
+}
+
+.tabs.tabs-7 .tab {
+    font-size: 12px;
+}
+
+.btn.gold {
+    box-shadow: 0 10px 22px -16px rgba(168, 124, 40, 0.95);
+}
+
+.field input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* ---------- شاشة السبحة الجديدة ---------- */
+.card.scene {
+    background: radial-gradient(125% 85% at 50% -12%, var(--burgundy-light) 0%, var(--burgundy) 46%, var(--burgundy-deep) 100%);
+    box-shadow: 0 22px 44px -30px rgba(43, 6, 14, 0.85);
+    padding: 12px 14px 16px;
+}
+
+.tasbih-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.tasbih-scene svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.scene-num {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+}
+
+.scene-hint {
+    font-size: 12.5px;
+    color: rgba(243, 227, 200, 0.72);
+}
+
+.droplet-fly {
+    animation: q-drop 620ms cubic-bezier(.45, .05, .85, .5) forwards;
+}
+
+@keyframes q-drop {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.68); opacity: .12; }
+}
+
+/* ---------- نصائح دينية ---------- */
+.tip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.tip:first-child { padding-top: 2px; }
+.tip:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+.tip-kind {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-deep);
+}
+
+.tip-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.95;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.tip.ayah .tip-text {
+    font-family: "Noto Naskh Arabic", "Traditional Arabic", "Scheherazade New", serif;
+    font-size: 18px;
+    line-height: 2.1;
+}
+
+.tip-ref {
+    font-size: 11.5px;
+    color: var(--ink-2);
+}
+
+.tabs .tab span {
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+/* ---------- صفحة واحدة: شبكة الأقسام ---------- */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.grid-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-height: 112px;
+    padding: 14px 14px 12px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    box-shadow: 0 14px 30px -26px rgba(36, 26, 23, 0.45);
+    font: inherit;
+    text-align: right;
+    cursor: pointer;
+}
+
+.grid-card:active {
+    transform: scale(0.99);
+}
+
+.grid-ic {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 4px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: rgba(211, 169, 79, 0.16);
+    color: var(--gold-deep);
+}
+
+.grid-ic svg {
+    width: 20px;
+    height: 20px;
+}
+
+.grid-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.grid-meta {
+    font-size: 11.5px;
+    color: var(--ink-2);
+}
+
+.grid-chev {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    font-size: 15px;
+    color: var(--gold-deep);
+    opacity: 0.75;
+}
+
+.sheet-bar {
+    display: flex;
+}
+
+.sheet-bar .back {
+    padding-inline: 0;
+}
+
+body {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* ---------- تفاصيل صفحة واحدة ---------- */
+.grid-card.wide {
+    grid-column: span 2;
+    min-height: 78px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+}
+
+.grid-card.wide .grid-ic {
+    margin-bottom: 0;
+}
+
+.grid-card.wide .grid-name {
+    margin-inline-end: auto;
+}
+
+.sheet-bar .back {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gold-deep);
+    background: rgba(211, 169, 79, 0.14);
+    border-radius: 999px;
+    padding: 6px 12px 6px 14px;
+}
