@@ -1,5 +1,5 @@
 /* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات. */
-const CACHE = 'qatra-v1';
+const CACHE = 'qatra-v2';
 const SHELL = [
     './',
     'index.html',
@@ -37,14 +37,15 @@ self.addEventListener('fetch', function (event) {
     if (event.request.method !== 'GET') return;
     event.respondWith(
         caches.match(event.request).then(function (cached) {
-            if (cached) return cached;
-            return fetch(event.request).then(function (response) {
+            /* بنرجّع المحفوظ فورًا، وبنحدّثه في الخلفية — فالملف الجديد بيوصل من غير ما يقطع الاستخدام */
+            const fresh = fetch(event.request).then(function (response) {
                 const copy = response.clone();
                 caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); }).catch(function () {});
                 return response;
             }).catch(function () {
-                return caches.match('index.html');
+                return cached || caches.match('index.html');
             });
+            return cached || fresh;
         })
     );
 });
