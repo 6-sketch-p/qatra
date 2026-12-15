@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.sketch.qatra",
+    "sha256_cert_fingerprints": [
+      "50:D0:D2:13:4C:8B:21:FF:70:47:4E:22:58:AC:8A:A1:CE:12:71:E0:E0:C1:47:64:29:72:C5:D6:CE:C2:8D:86"
+    ]
+  }
+}]
