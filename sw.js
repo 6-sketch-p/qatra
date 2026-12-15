@@ -1,5 +1,5 @@
 /* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات. */
-const CACHE = 'qatra-v2';
+const CACHE = 'qatra-v3';
 const SHELL = [
     './',
     'index.html',
@@ -55,16 +55,24 @@ self.addEventListener('fetch', function (event) {
 self.addEventListener('push', function (event) {
     let data = { title: 'قطرة', body: 'وقت الذكر' };
     try { if (event.data) data = event.data.json(); } catch (e) {}
-    event.waitUntil(
-        self.registration.showNotification(data.title || 'قطرة', {
-            body: data.body || '',
-            icon: 'icon-192.png',
-            badge: 'icon-192.png',
-            lang: 'ar',
-            dir: 'rtl',
-            data: { url: data.url || './' }
-        })
-    );
+    const options = {
+        body: data.body || '',
+        icon: 'icon-192.png',
+        badge: 'icon-192.png',
+        lang: 'ar',
+        dir: 'rtl',
+        tag: data.tag || 'qatra',
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [200, 100, 200],
+        data: { url: data.url || './' }
+    };
+    event.waitUntil(self.registration.showNotification(data.title || 'قطرة', options));
+});
+
+/* لو المتصفح جدّد الاشتراك لوحده */
+self.addEventListener('pushsubscriptionchange', function (event) {
+    event.waitUntil(Promise.resolve());
 });
 
 self.addEventListener('notificationclick', function (event) {
