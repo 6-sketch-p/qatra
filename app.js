@@ -869,7 +869,8 @@ function todayView() {
             : '')
         + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span><span class="badge">' + syncShort() + '</span></div>'
         + '<div class="chips"><button class="btn gold small" data-act="install">ثبّت على الشاشة</button>'
-        + '<button class="btn ghost small" data-act="notify">فعّل الإشعارات</button></div></section>';
+        + (pushReady() ? '<button class="btn ghost small" data-act="notify">فعّل الإشعارات</button>' : '')
+        + '</div></section>';
 }
 
 /* ---------- ١٠) شاشة السبحة ---------- */
