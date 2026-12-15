@@ -1116,3 +1116,84 @@ body {
     width: 16px;
     height: 16px;
 }
+
+/* ---------- القرآن ---------- */
+.quran-bar .chips {
+    margin-bottom: 4px;
+}
+
+.quran-body {
+    padding: 4px 2px;
+}
+
+.ayah {
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.ayah:last-child {
+    border-bottom: 0;
+}
+
+.ayah.playing {
+    background: rgba(211, 169, 79, 0.1);
+    border-radius: 14px;
+}
+
+.ayah-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.ayah-n {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(211, 169, 79, 0.16);
+    color: var(--gold-deep);
+    font-size: 12px;
+    font-weight: 700;
+    flex: 0 0 26px;
+}
+
+.ayah-src {
+    flex: 1 1 auto;
+    font-size: 11px;
+    color: var(--ink-2);
+}
+
+.ayah-play {
+    appearance: none;
+    border: 0;
+    background: rgba(211, 169, 79, 0.16);
+    color: var(--gold-deep);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 12px;
+    cursor: pointer;
+    flex: 0 0 32px;
+}
+
+.ayah-play.on {
+    background: var(--burgundy);
+    color: var(--gold-light);
+}
+
+.ayah-text {
+    margin: 0;
+    font-size: 19px;
+    line-height: 2.1;
+    color: var(--ink);
+    font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+}
+
+.surah-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-deep);
+}
