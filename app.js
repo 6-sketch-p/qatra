@@ -812,7 +812,7 @@ function todayView() {
         + '<button class="chip' + (state.adhanSound ? ' active' : '') + '" data-act="adhan-toggle">' + (state.adhanSound ? 'بيشتغل لوحده' : 'مقفول') + '</button></div>'
         + '<div class="chips"><button class="btn gold small" data-act="adhan-play">▶ شغّل</button>'
         + '<button class="btn ghost small" data-act="adhan-stop">■ وقف</button></div>'
-        + '<p class="muted">نغمة أذان بسيطة من المتصفح (مش تسجيل حقيقي)، وبتشتغل وقت الأذان لو خليتها مفتوحة والتطبيق فاتح.</p></section>'
+        + '<p class="muted">أذان من المسجد الحرام. بيشتغل وقت الأذان لو خليت المفتاح مفتوح والتطبيق فاتح، وبيكمل شغال من غير إنترنت بعد أول مرة.</p></section>'
         + '<section class="card"><div class="card-head"><span class="label">إشعارات الصلاة في الخلفية</span>'
         + '<span class="badge">' + (pushOn() ? 'مفعّلة' : 'مقفولة') + '</span></div>'
         + '<p class="muted">' + (pushReady()
@@ -1406,7 +1406,55 @@ const ADHAN_SEQ = [
 let adhanCtx = null;
 let adhanOn = false;
 
+/* صوت الأذان: تسجيل من المسجد الحرام (adhan.mp3) مع نغمة بديلة لو الملف مش قادر يشتغل */
+const ADHAN_SRC = 'adhan.mp3';
+let adhanAudio = null;
+
+function adhanEl() {
+    if (!adhanAudio) {
+        adhanAudio = new Audio(ADHAN_SRC);
+        adhanAudio.preload = 'auto';
+        adhanAudio.addEventListener('ended', function () {
+            adhanOn = false;
+            render();
+        });
+        adhanAudio.addEventListener('error', function () {
+            adhanAudio = null;
+        });
+    }
+    return adhanAudio;
+}
+
 function playAdhan() {
+    try {
+        const audio = adhanEl();
+        audio.currentTime = 0;
+        const started = audio.play();
+        if (started && started.catch) {
+            started.catch(function () {
+                playAdhanTone();
+            });
+        }
+    } catch (e) {
+        playAdhanTone();
+    }
+    adhanOn = true;
+    render();
+}
+
+function stopAdhan() {
+    if (adhanAudio) {
+        try {
+            adhanAudio.pause();
+            adhanAudio.currentTime = 0;
+        } catch (e) {}
+    }
+    stopAdhanTone();
+    adhanOn = false;
+    render();
+}
+
+function playAdhanTone() {
     try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) {
@@ -1458,7 +1506,7 @@ function playAdhan() {
     render();
 }
 
-function stopAdhan() {
+function stopAdhanTone() {
     if (adhanCtx) {
         try { adhanCtx.close(); } catch (e) {}
         adhanCtx = null;
