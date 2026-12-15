@@ -1,11 +1,12 @@
 /* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات. */
-const CACHE = 'qatra-v3';
+const CACHE = 'qatra-v4';
 const SHELL = [
     './',
     'index.html',
     'app.js',
     'style.css',
     'manifest.webmanifest',
+    'adhan.mp3',
     'icon-192.png',
     'icon-512.png',
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
