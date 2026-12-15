@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قطرة — مواقيت وأذكار</title>
+<meta name="theme-color" content="#2b060e">
+<meta name="description" content="مواقيت الصلاة، سبحة، أذكار، وختمة — في تطبيق واحد.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="قطرة">
+<link rel="stylesheet" href="style.css">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ١) كود فايربيز — الكود الوحيد اللي محتاج تعدّله
+     افتح Firebase Console → Project settings → Your apps → Web app
+     وانسخ القيم دي، وحط databaseURL كمان (Realtime Database → الرابط اللي فوق).
+     لو سيبتها زي ما هي، التطبيق هيشتغل ويحفظ على الجهاز بس (من غير مزامنة).
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+  window.QATRA_FIREBASE = {
+    apiKey: "PASTE_API_KEY",
+    authDomain: "PASTE.firebaseapp.com",
+    databaseURL: "https://PASTE-default-rtdb.firebaseio.com",
+    projectId: "PASTE",
+    storageBucket: "PASTE.appspot.com",
+    messagingSenderId: "PASTE",
+    appId: "PASTE"
+  };
+</script>
+<!-- ═══════════════════ خلاص، مفيش حاجة تانية هنا ═══════════════════ -->
+</head>
+<body>
+<div id="app" class="app">
+  <div class="boot">قطرة…</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

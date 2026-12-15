@@ -1,0 +1,626 @@
+/* قطرة — نبيتي وذهبي. كل الألوان هنا، غيّرها من هنا بس. */
+:root {
+    --burgundy: #470d19;
+    --burgundy-deep: #2b060e;
+    --burgundy-light: #6a1626;
+    --gold: #d3a94f;
+    --gold-light: #f0d79a;
+    --gold-deep: #a87c28;
+    --page: #faf7f2;
+    --card: #ffffff;
+    --ink: #241a17;
+    --ink-2: #7c6d64;
+    --hairline: rgba(36, 26, 23, 0.09);
+    --radius: 20px;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Segoe UI", "Noto Kufi Arabic", "Cairo", "Tahoma", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+.app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 18px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.boot {
+    padding: 60px 0;
+    text-align: center;
+    color: var(--ink-2);
+}
+
+/* ---------- العنوان ---------- */
+.head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.head h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.head .sub {
+    font-size: 13px;
+    color: var(--ink-2);
+}
+
+.head .next-line {
+    font-size: 13.5px;
+    color: var(--gold-deep);
+    font-weight: 600;
+}
+
+/* ---------- الكارت النبيتي ---------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 14px 16px 16px;
+    color: #f3e3c8;
+    background: radial-gradient(125% 85% at 50% -12%, var(--burgundy-light) 0%, var(--burgundy) 46%, var(--burgundy-deep) 100%);
+    box-shadow: 0 22px 44px -30px rgba(43, 6, 14, 0.85);
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(240, 215, 154, 0.35) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.3;
+    -webkit-mask-image: radial-gradient(85% 65% at 50% 26%, #000 10%, transparent 72%);
+    mask-image: radial-gradient(85% 65% at 50% 26%, #000 10%, transparent 72%);
+}
+
+.hero-top {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.season {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: var(--gold-light);
+    border: 1px solid rgba(211, 169, 79, 0.45);
+    background: rgba(211, 169, 79, 0.08);
+}
+
+.season-next {
+    font-size: 11.5px;
+    color: rgba(243, 227, 200, 0.72);
+}
+
+.beads {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 2px 0 4px;
+}
+
+.hero-row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hero-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.stage {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f9e7b6;
+}
+
+.streak {
+    font-size: 12.5px;
+    color: rgba(243, 227, 200, 0.72);
+}
+
+.bar {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.bar > i {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+    border-radius: 999px;
+}
+
+.hero-left {
+    font-size: 12px;
+    color: rgba(243, 227, 200, 0.8);
+    margin-top: 6px;
+}
+
+.dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    justify-content: flex-end;
+}
+
+.dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: rgba(243, 227, 200, 0.55);
+    border: 1px solid rgba(211, 169, 79, 0.35);
+}
+
+.dot.on {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    color: var(--burgundy-deep);
+    border-color: transparent;
+    font-weight: 700;
+}
+
+.hero-note {
+    position: relative;
+    font-size: 12.5px;
+    color: rgba(243, 227, 200, 0.66);
+    border-top: 1px solid rgba(211, 169, 79, 0.2);
+    padding-top: 10px;
+    margin-top: 12px;
+    line-height: 1.7;
+}
+
+/* ---------- الكروت ---------- */
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 14px 30px -26px rgba(36, 26, 23, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card.tight {
+    gap: 8px;
+}
+
+.card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.card-head .label {
+    font-size: 12px;
+    color: var(--ink-2);
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink);
+}
+
+.muted {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.7;
+}
+
+/* ---------- الأزرار ---------- */
+.btn {
+    appearance: none;
+    border: 1px solid var(--hairline);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 120ms ease, background 160ms ease;
+}
+
+.btn:active {
+    transform: scale(0.985);
+}
+
+.btn.primary {
+    background: linear-gradient(180deg, var(--burgundy-light), var(--burgundy));
+    color: var(--gold-light);
+    border-color: transparent;
+}
+
+.btn.gold {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    color: var(--burgundy-deep);
+    border-color: transparent;
+}
+
+.btn.ghost {
+    background: transparent;
+}
+
+.btn.small {
+    padding: 7px 12px;
+    font-size: 13px;
+    border-radius: 11px;
+}
+
+.btn.wide {
+    width: 100%;
+}
+
+.btn[disabled] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ---------- الحقول ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+}
+
+.field input {
+    font: inherit;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline);
+    background: #fdfbf8;
+    color: var(--ink);
+    text-align: right;
+}
+
+.field input:focus {
+    outline: 2px solid rgba(211, 169, 79, 0.45);
+    outline-offset: 1px;
+}
+
+.error {
+    font-size: 12.5px;
+    color: #b3261e;
+}
+
+/* ---------- التابات ---------- */
+.tabs {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    gap: 4px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(250, 247, 242, 0.94);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--hairline);
+}
+
+.tabs .tab {
+    flex: 1 1 0;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    padding: 10px 2px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.tabs .tab.active {
+    background: linear-gradient(180deg, var(--burgundy-light), var(--burgundy));
+    color: var(--gold-light);
+    font-weight: 700;
+}
+
+/* ---------- السبحة ---------- */
+.tap-wrap {
+    display: grid;
+    place-items: center;
+    padding: 6px 0 2px;
+}
+
+.tap {
+    position: relative;
+    width: 232px;
+    height: 232px;
+    max-width: 74vw;
+    max-height: 74vw;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, var(--burgundy-light), #3a0813 72%);
+    box-shadow: 0 0 0 2px rgba(211, 169, 79, 0.55), 0 20px 44px -20px rgba(58, 8, 19, 0.75), inset 0 0 46px rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+}
+
+.tap:active {
+    transform: scale(0.98);
+}
+
+.tap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.tap svg circle {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 7;
+    stroke-linecap: round;
+}
+
+.tap-count {
+    font-size: 58px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+}
+
+.tap-hint {
+    font-size: 12px;
+    color: rgba(243, 227, 200, 0.65);
+}
+
+/* ---------- شرائح الاختيار ---------- */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    appearance: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.chip.active {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border-color: transparent;
+    color: var(--burgundy-deep);
+}
+
+/* ---------- الصلوات ---------- */
+.prayer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.prayer-row:last-child {
+    border-bottom: 0;
+}
+
+.prayer-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.prayer-time {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.check {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--hairline);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: transparent;
+    font-size: 16px;
+}
+
+.check.on {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border-color: transparent;
+    color: var(--burgundy-deep);
+}
+
+.check.static {
+    cursor: default;
+    border-style: dashed;
+}
+
+/* ---------- الذكر ---------- */
+.dhikr {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.dhikr:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.dhikr-text {
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.dhikr-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dhikr-count {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(36, 26, 23, 0.08);
+    overflow: hidden;
+    flex: 1 1 auto;
+    max-width: 140px;
+}
+
+.mini-bar > i {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+}
+
+/* ---------- شارات ---------- */
+.badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold-deep);
+    background: rgba(211, 169, 79, 0.14);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.note {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    background: #f6f2ea;
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+
+.note strong {
+    color: var(--ink);
+}
+
+.verse {
+    font-size: 17px;
+    line-height: 1.9;
+    font-weight: 600;
+}
+
+.source {
+    font-size: 12px;
+    color: var(--ink-2);
+}
+
+.install {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fff;
+    border: 1px dashed rgba(211, 169, 79, 0.7);
+    border-radius: 16px;
+    padding: 12px 14px;
+}
+
+.install span {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (min-width: 720px) {
+    .app {
+        max-width: 520px;
+    }
+}
+
+/* الخرزة اللي بتنزل لما تدوس */
+.falling-bead {
+    animation: bead-fall 520ms cubic-bezier(0.4, 0.1, 0.7, 1) forwards;
+}
+
+@keyframes bead-fall {
+    0% { transform: translateY(0); opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(78px); opacity: 0; }
+}
