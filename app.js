@@ -55,11 +55,33 @@ const POST_PRAYER = [
     { id: 'pp2', text: 'الحمد لله', target: 33 },
     { id: 'pp3', text: 'الله أكبر', target: 34 },
 ];
+const TASHAHHUD = [
+    { id: 't1', text: 'اللهم صل على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد', target: 1 },
+    { id: 't2', text: 'اللهم إني أعوذ بك من عذاب القبر، ومن عذاب جهنم، ومن فتنة المحيا والممات، ومن فتنة المسيح الدجال', target: 1 },
+    { id: 't3', text: 'اللهم إني ظلمت نفسي ظلما كثيرا، ولا يغفر الذنوب إلا أنت، فاغفر لي مغفرة من عندك وارحمني', target: 1 },
+];
+const ISTIFTAH = [
+    { id: 'i1', text: 'سبحانك اللهم وبحمدك، وتبارك اسمك، وتعالى جدك، ولا إله غيرك', target: 1 },
+    { id: 'i2', text: 'اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب', target: 1 },
+];
+const RUKU = [
+    { id: 'r1', text: 'سبحان ربي العظيم', target: 3 },
+    { id: 'r2', text: 'سبحانك اللهم ربنا وبحمدك، اللهم اغفر لي', target: 3 },
+];
+const SUJUD = [
+    { id: 's1', text: 'سبحان ربي الأعلى', target: 3 },
+    { id: 's2', text: 'اللهم اغفر لي ذنبي كله، دقه وجله، وأوله وآخره، وعلانيته وسره', target: 1 },
+];
 const ADHKAR_SETS = {
-    morning: { label: 'الصبح', items: MORNING },
-    evening: { label: 'المسا', items: EVENING },
-    sleep: { label: 'النوم', items: SLEEP },
-    wake: { label: 'الاستيقاظ', items: WAKE },
+    wake: { label: 'أذكار الاستيقاظ', icon: 'sunrise', items: WAKE },
+    morning: { label: 'أذكار الصباح', icon: 'sun', items: MORNING },
+    evening: { label: 'أذكار المساء', icon: 'moon', items: EVENING },
+    sleep: { label: 'أذكار قبل النوم', icon: 'bed', items: SLEEP },
+    post: { label: 'أذكار بعد الصلاة', icon: 'mosque', items: POST_PRAYER },
+    tashahhud: { label: 'أذكار بعد التشهد', icon: 'hands', items: TASHAHHUD },
+    istiftah: { label: 'دعاء الاستفتاح', icon: 'book', items: ISTIFTAH },
+    ruku: { label: 'الدعاء عند الركوع', icon: 'bow', items: RUKU },
+    sujud: { label: 'الدعاء عند السجود', icon: 'sujud', items: SUJUD },
 };
 
 const VERSES = [
@@ -263,6 +285,48 @@ function finishLabel(startDay, perMonth) {
     }
 }
 
+/* ---------- ٣ب) القبلة والتقويم: حسابات مساعدة ---------- */
+const KAABA = { lat: 21.4225, lng: 39.8262 };
+const HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+
+function qiblaBearing(lat, lng) {
+    const dLng = (KAABA.lng - lng) * D2R;
+    const la1 = lat * D2R;
+    const la2 = KAABA.lat * D2R;
+    const y = Math.sin(dLng) * Math.cos(la2);
+    const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLng);
+    return (Math.atan2(y, x) / D2R + 360) % 360;
+}
+
+function distanceKm(lat, lng) {
+    const R = 6371;
+    const dLat = (KAABA.lat - lat) * D2R;
+    const dLng = (KAABA.lng - lng) * D2R;
+    const a = Math.pow(Math.sin(dLat / 2), 2)
+        + Math.cos(lat * D2R) * Math.cos(KAABA.lat * D2R) * Math.pow(Math.sin(dLng / 2), 2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function hijriLabel(date) {
+    const parts = hijriParts(date);
+    if (!parts.year) return '';
+    return parts.day + ' ' + (HIJRI_MONTHS[parts.month - 1] || '') + ' ' + parts.year;
+}
+
+function hijriToGregorian(hy, hm, hd) {
+    const epoch = Date.UTC(622, 6, 19);
+    const days = (hy - 1) * 354.36707 + (hm - 1) * 29.5305882 + (hd - 1);
+    let guess = new Date(epoch + days * 86400000);
+    for (let i = 0; i < 14; i++) {
+        const parts = hijriParts(guess);
+        if (!parts.year) break;
+        const diff = (parts.year - hy) * 354.367 + (parts.month - hm) * 29.5306 + (parts.day - hd);
+        if (Math.abs(diff) < 0.5) break;
+        guess = new Date(guess.getTime() - Math.round(diff) * 86400000);
+    }
+    return guess;
+}
+
 /* ---------- ٤) الحالة والحسابات ---------- */
 const STATE_KEY = 'qatra.state.v1';
 
@@ -282,6 +346,7 @@ const DEFAULT_STATE = {
     perMonth: 1,
     khatmaStart: '',
     khatmaDone: {},
+    prayerRemind: {},
 };
 
 function dateKey(date) {
@@ -571,6 +636,8 @@ function tabsBar() {
         { id: 'today', label: 'اليوم' },
         { id: 'tasbih', label: 'السبحة' },
         { id: 'adhkar', label: 'الأذكار' },
+        { id: 'qibla', label: 'القبلة' },
+        { id: 'calendar', label: 'التقويم' },
         { id: 'khatma', label: 'الختمة' },
         { id: 'owner', label: 'المالك' },
     ];
@@ -666,12 +733,17 @@ function todayView() {
     const prayerRows = PRAYERS.map(function (prayer) {
         const isPrayer = prayer.key !== 'sunrise';
         const on = prayedToday.indexOf(prayer.key) >= 0;
+        const remindOn = (state.prayerRemind || {})[prayer.key] !== false;
+        const bell = isPrayer
+            ? '<button class="bell' + (remindOn ? ' on' : '') + '" data-act="prem" data-key="' + prayer.key + '" aria-label="تنبيه ' + prayer.name + '">' + bellIcon(remindOn) + '</button>'
+            : '';
         return '<div class="prayer-row">'
             + '<div><div class="prayer-name">' + prayer.name + '</div><div class="prayer-time">' + formatTime(times[prayer.key]) + '</div></div>'
+            + '<div class="prayer-actions">' + bell
             + (isPrayer
                 ? '<button class="check' + (on ? ' on' : '') + '" data-act="pray" data-key="' + prayer.key + '" aria-label="' + prayer.name + (on ? ': صلّيتها' : ': سجّلها') + '">✓</button>'
                 : '<span class="check static" aria-hidden="true"></span>')
-            + '</div>';
+            + '</div></div>';
     }).join('');
 
     const postChips = POST_PRAYER.map(function (item) {
@@ -690,7 +762,8 @@ function todayView() {
         + '<h2 style="font-size:21px">' + next.name + '</h2>'
         + '<span style="font-size:30px;font-weight:700;color:var(--gold-deep)">' + formatTime(next.minutes) + '</span>'
         + '</div>'
-        + '<p class="muted">' + countdownLabel(left) + '</p></div>'
+        + '<p class="muted">' + countdownLabel(left) + '</p>'
+        + '<button class="btn primary wide" data-act="praynow">صلّ الآن</button></div>'
         + askBlock(state, now, times)
         + '<section class="card"><div class="card-head"><span class="label">صلوات النهاردة</span><span class="badge">' + prayedToday.length + ' من 5</span></div>'
         + prayerRows
@@ -728,12 +801,20 @@ function tasbihView() {
     const dash = (progress * circumference).toFixed(1) + ' ' + circumference.toFixed(1);
     const today = dateKey(new Date());
     const todayForDhikr = state.adhkar[today + '|d-' + dhikr.value] || 0;
+    const rounds = target > 0 ? Math.floor((state.count || 0) / target) + 1 : 0;
+    const inRound = target > 0 ? (state.count || 0) % target : (state.count || 0);
+    const beadsShown = target > 0 ? Math.min(target, 33) : 33;
+    const filledBeads = target > 0 ? Math.round((inRound / target) * beadsShown) : 0;
+    let beadRow = '';
+    for (let i = 0; i < beadsShown; i++) beadRow += '<i class="b' + (i < filledBeads ? ' on' : '') + '"></i>';
     return '<div class="head"><h1>السبحة</h1><span class="sub">كل ذكر بينزّل خرزة في الوعاء.</span></div>'
         + '<section class="card"><div class="card-head"><span class="label">عدّاد الذكر</span><span class="badge">النهاردة ' + todayForDhikr + '</span></div>'
         + '<h2>' + dhikr.label + '</h2>'
         + '<div class="chips">' + TASBIH.map(function (item) {
             return '<button class="chip' + (state.dhikr === item.value ? ' active' : '') + '" data-act="dhikr" data-value="' + item.value + '">' + item.label + '</button>';
         }).join('') + '</div></section>'
+        + '<section class="card"><div class="card-head"><span class="label">' + (target > 0 ? inRound + '/' + target : String(state.count)) + '</span><span class="badge">الجولات: ' + rounds + '</span></div>'
+        + '<div class="bead-row">' + beadRow + '</div></section>'
         + '<section class="card"><div class="tap-wrap"><button class="tap" data-act="tap" aria-label="' + dhikr.label + '، العدّاد ' + state.count + '">'
         + '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-dasharray="' + dash + '"/></svg>'
         + '<span class="tap-count">' + state.count + '</span><span class="tap-hint">دوس</span>'
@@ -750,25 +831,87 @@ function tasbihView() {
 }
 
 /* ---------- ١١) شاشة الأذكار ---------- */
+const ADHKAR_ICONS = {
+    sunrise: '<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 4v3"/><path d="M5.6 8.6l1.8 1.8"/><path d="M18.4 8.6l-1.8 1.8"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+    bed: '<path d="M3 18V8"/><path d="M3 14h18v4"/><path d="M3 11h9a4 4 0 0 1 4 4"/>',
+    mosque: '<path d="M12 3c3 2.6 4.5 4.4 4.5 6.3A4.5 4.5 0 0 1 12 13.8a4.5 4.5 0 0 1-4.5-4.5C7.5 7.4 9 5.6 12 3Z"/><path d="M4 21v-6h16v6"/><path d="M9.5 21v-3.2h5V21"/>',
+    hands: '<path d="M7 20c-1.4-2.2-2-4.4-2-6.6V9.4a1.6 1.6 0 0 1 3.2 0V12"/><path d="M17 20c1.4-2.2 2-4.4 2-6.6V9.4a1.6 1.6 0 0 0-3.2 0V12"/><path d="M9 20h6"/>',
+    book: '<path d="M12 6.5C10.2 5.3 8 4.8 4.5 5v13c3.5-.2 5.7.3 7.5 1.5 1.8-1.2 4-1.7 7.5-1.5V5C16 4.8 13.8 5.3 12 6.5Z"/><path d="M12 6.5v13"/>',
+    bow: '<circle cx="12" cy="6" r="2.2"/><path d="M12 8.4V13l5 4"/><path d="M12 13l-4 3"/>',
+    sujud: '<circle cx="7" cy="9" r="2"/><path d="M9 11c2 1.6 4.6 2.4 7.6 2.4H20"/><path d="M4 18h16"/>',
+};
+
+function icon(kind, cls) {
+    const body = ADHKAR_ICONS[kind] || ADHKAR_ICONS.sun;
+    return '<svg viewBox="0 0 24 24" class="' + (cls || 'ic') + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+}
+
+function bellIcon(on) {
+    return '<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.4 2.3H4.6L6 16.5Z"/>'
+        + '<path d="M10 21a2 2 0 0 0 4 0"/>'
+        + (on ? '' : '<line x1="4" y1="4" x2="20" y2="20"/>')
+        + '</svg>';
+}
+
+function setProgress(set, day) {
+    let done = 0;
+    set.items.forEach(function (item) {
+        if ((state.adhkar[day + '|' + item.id] || 0) >= item.target) done += 1;
+    });
+    return { done: done, total: set.items.length };
+}
+
+function adhkarListView(today) {
+    let doneAll = 0;
+    let totalAll = 0;
+    const rows = Object.keys(ADHKAR_SETS).map(function (key) {
+        const set = ADHKAR_SETS[key];
+        const prog = setProgress(set, today);
+        doneAll += prog.done;
+        totalAll += prog.total;
+        const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+        return '<button class="set-row" data-act="adhkar-open" data-set="' + key + '">'
+            + '<span class="set-icon">' + icon(set.icon) + '</span>'
+            + '<span class="set-body">'
+            + '<span class="set-name">' + esc(set.label) + '</span>'
+            + '<span class="set-meta">قراءة اليوم ' + prog.done + '/' + prog.total + '</span>'
+            + '<span class="mini-bar"><i style="width:' + pct + '%"></i></span>'
+            + '</span>'
+            + '<span class="set-chev">‹</span>'
+            + '</button>';
+    }).join('');
+    const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+    return '<div class="head"><h1>الأذكار</h1><span class="sub">كل ذكر بيتحسب لوحده، والعدّاد بيتصفّر مع يوم جديد.</span></div>'
+        + '<section class="card favorite">'
+        + '<div class="fav-top"><span class="fav-icon">' + icon('book') + '</span><div><div class="fav-name">الأذكار المفضلة</div>'
+        + '<div class="fav-meta">قراءة اليوم ' + doneAll + '/' + totalAll + '</div></div></div>'
+        + '<div class="bar"><i style="width:' + pctAll + '%"></i></div>'
+        + '</section>'
+        + '<section class="card"><div class="card-head"><span class="label">قائمة الأذكار</span><span class="badge">' + Object.keys(ADHKAR_SETS).length + '</span></div>'
+        + '<div class="set-list">' + rows + '</div></section>';
+}
+
 function adhkarView() {
     const today = dateKey(new Date());
-    const set = ADHKAR_SETS[adhkarSet] || ADHKAR_SETS.morning;
+    const set = ADHKAR_SETS[adhkarSet];
+    if (!set) return adhkarListView(today);
+    const prog = setProgress(set, today);
     const items = set.items.map(function (item) {
         const count = state.adhkar[today + '|' + item.id] || 0;
         const done = count >= item.target;
         const percent = Math.min(100, Math.round((count / item.target) * 100));
         return '<div class="dhikr"><div class="dhikr-text">' + esc(item.text) + '</div>'
-            + '<div class="dhikr-foot"><span class="dhikr-count">' + Math.min(count, item.target) + ' من ' + item.target + '</span>'
+            + '<div class="dhikr-foot"><span class="dhikr-count">' + Math.min(count, item.target) + '/' + item.target + '</span>'
             + '<div class="mini-bar"><i style="width:' + percent + '%"></i></div>'
             + '<button class="btn ' + (done ? 'ghost' : 'gold') + ' small" data-act="adhkar" data-id="' + item.id + '">' + (done ? 'خلص ✓' : 'اذكر') + '</button></div></div>';
     }).join('');
-    return '<div class="head"><h1>الأذكار</h1><span class="sub">أذكار الصبح والمسا والنوم والاستيقاظ.</span></div>'
-        + '<section class="card"><div class="card-head"><span class="label">الوقت</span></div><div class="chips">'
-        + Object.keys(ADHKAR_SETS).map(function (key) {
-            return '<button class="chip' + (adhkarSet === key ? ' active' : '') + '" data-act="adhkar-tab" data-set="' + key + '">' + ADHKAR_SETS[key].label + '</button>';
-        }).join('') + '</div></section>'
+    return '<div class="head"><button class="back" data-act="adhkar-back">‹ كل الأذكار</button>'
+        + '<h1>' + esc(set.label) + '</h1><span class="sub">قراءة اليوم ' + prog.done + '/' + prog.total + '</span></div>'
         + '<section class="card">' + items + '</section>'
-        + '<p class="muted" style="padding:0 4px">عدّادات الأذكار بتتصفّر لوحدها مع يوم جديد.</p>';
+        + '<p class="muted" style="padding:0 4px">العدّاد بيتصفّر لوحده مع يوم جديد.</p>';
 }
 
 /* ---------- ١٢) شاشة الختمة ---------- */
@@ -828,25 +971,226 @@ function ownerView() {
         + '<button class="btn ghost small" data-act="wipe">امسح كل بياناتي من الجهاز</button></section>';
 }
 
+/* ---------- ١٣ب) شاشة التقويم ---------- */
+let calCursor = '';
+let calSel = '';
+
+function calMonthStart() {
+    if (calCursor) {
+        const bits = calCursor.split('-');
+        return new Date(Number(bits[0]), Number(bits[1]) - 1, 1);
+    }
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+}
+
+function calendarView() {
+    const first = calMonthStart();
+    const year = first.getFullYear();
+    const month = first.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const lead = new Date(year, month, 1).getDay();
+    const todayK = dateKey(new Date());
+    const selK = calSel || todayK;
+    const selDate = new Date(selK + 'T00:00:00');
+    const city = cityOf(state);
+    const times = prayerTimes(selDate, city.lat, city.lng);
+    const selHijri = hijriParts(selDate);
+    let gMonth = '';
+    try {
+        gMonth = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(first);
+    } catch (e) {
+        gMonth = (month + 1) + '/' + year;
+    }
+    const hMid = hijriParts(new Date(year, month, 15));
+    const weekdays = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+
+    let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<span class="cal-empty"></span>';
+    for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const key = dateKey(date);
+        const h = hijriParts(date);
+        const cls = 'cal-cell' + (key === selK ? ' sel' : '') + (key === todayK ? ' today' : '');
+        cells += '<button class="' + cls + '" data-act="cal-day" data-key="' + key + '"><b>' + d + '</b><i>' + h.day + '</i></button>';
+    }
+
+    const prayerRows = PRAYERS.map(function (prayer) {
+        return '<div class="prayer-row"><div><div class="prayer-name">' + prayer.name + '</div></div>'
+            + '<div class="prayer-time">' + formatTime(times[prayer.key]) + '</div></div>';
+    }).join('');
+
+    const hYear = selHijri.year || 1447;
+    const yearOptions = [hYear - 1, hYear, hYear + 1, hYear + 2].map(function (y) {
+        return '<option value="' + y + '"' + (y === hYear ? ' selected' : '') + '>' + y + '</option>';
+    }).join('');
+    const monthOptions = HIJRI_MONTHS.map(function (name, index) {
+        return '<option value="' + (index + 1) + '"' + (index + 1 === selHijri.month ? ' selected' : '') + '>' + name + '</option>';
+    }).join('');
+    let dayOptions = '';
+    for (let d = 1; d <= 30; d++) {
+        dayOptions += '<option value="' + d + '"' + (d === selHijri.day ? ' selected' : '') + '>' + d + '</option>';
+    }
+
+    return '<div class="head"><h1>التقويم</h1><span class="sub">هجري وميلادي والمواقيت، في شاشة واحدة.</span></div>'
+        + '<section class="card">'
+        + '<div class="cal-head"><button class="cal-nav" data-act="cal-prev" aria-label="الشهر اللي فات">›</button>'
+        + '<div class="cal-title"><b>' + esc(gMonth) + '</b><span>' + esc(HIJRI_MONTHS[hMid.month - 1] || '') + ' · ' + hMid.year + '</span></div>'
+        + '<button class="cal-nav" data-act="cal-next" aria-label="الشهر الجاي">‹</button></div>'
+        + '<div class="cal-week">' + weekdays.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>'
+        + '<div class="cal-grid">' + cells + '</div>'
+        + '<div class="cal-sel"><span>' + esc(prettyDate(selK)) + '</span><span class="badge">' + esc(hijriLabel(selDate)) + '</span></div>'
+        + '</section>'
+        + '<section class="card"><div class="card-head"><span class="label">مواقيت الصلاة</span><span class="muted">' + esc(city.name) + '</span></div>'
+        + prayerRows + '</section>'
+        + '<section class="card"><div class="card-head"><span class="label">محوّل التاريخ</span></div>'
+        + '<div class="field"><label for="conv-g">تاريخ ميلادي</label><input id="conv-g" type="date" value="' + selK + '"></div>'
+        + '<button class="btn gold small" data-act="conv-g">حوّل الميلادي</button>'
+        + '<div class="conv-row"><select id="conv-hd" aria-label="يوم هجري">' + dayOptions + '</select>'
+        + '<select id="conv-hm" aria-label="شهر هجري">' + monthOptions + '</select>'
+        + '<select id="conv-hy" aria-label="سنة هجرية">' + yearOptions + '</select></div>'
+        + '<button class="btn gold small" data-act="conv-h">حوّل الهجري</button>'
+        + '<div class="conv-out"><span>ميلادي: <b>' + esc(prettyDate(selK)) + '</b></span><span>هجري: <b>' + esc(hijriLabel(selDate)) + '</b></span></div>'
+        + '</section>';
+}
+
+/* ---------- ١٣ج) شاشة القبلة ---------- */
+let qiblaHeading = null;
+let qiblaListening = false;
+
+function onOrientation(event) {
+    let heading = null;
+    if (typeof event.webkitCompassHeading === 'number') heading = event.webkitCompassHeading;
+    else if (typeof event.alpha === 'number') heading = (360 - event.alpha) % 360;
+    if (heading === null) return;
+    qiblaHeading = heading;
+    const city = cityOf(state);
+    const bearing = qiblaBearing(city.lat, city.lng);
+    const needle = document.getElementById('qibla-needle');
+    if (needle) needle.setAttribute('transform', 'rotate(' + ((bearing - heading + 360) % 360).toFixed(1) + ' 100 100)');
+    const deg = document.getElementById('qibla-deg');
+    if (deg) deg.textContent = Math.round(heading) + '°';
+}
+
+function startCompass() {
+    const attach = function () {
+        if (!qiblaListening) {
+            window.addEventListener('deviceorientationabsolute', onOrientation, true);
+            window.addEventListener('deviceorientation', onOrientation, true);
+            qiblaListening = true;
+        }
+    };
+    if (typeof DeviceOrientationEvent === 'undefined') {
+        flash = 'الجهاز أو المتصفح ده مفيهوش بوصلة. استخدم زاوية القبلة من الشمال بالبوصلة العادية.';
+        render();
+        return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (result) {
+            if (result === 'granted') {
+                attach();
+                flash = 'البوصلة شغالة — حط الموبايل أفقي ولف ببطء.';
+            } else {
+                flash = 'الإذن مرفوض. تقدر تفتحه من إعدادات المتصفح.';
+            }
+            render();
+        }).catch(function () {
+            flash = 'مش قادر أشغّل البوصلة على الجهاز ده.';
+            render();
+        });
+        return;
+    }
+    attach();
+    flash = 'البوصلة شغالة — حط الموبايل أفقي ولف ببطء.';
+    render();
+}
+
+function qiblaView() {
+    const city = cityOf(state);
+    const bearing = qiblaBearing(city.lat, city.lng);
+    const dist = Math.round(distanceKm(city.lat, city.lng));
+    const hasHeading = qiblaHeading !== null;
+    const rotation = hasHeading ? (bearing - qiblaHeading + 360) % 360 : bearing;
+    let ticks = '';
+    for (let i = 0; i < 72; i++) {
+        const long = i % 6 === 0;
+        ticks += '<line x1="100" y1="' + (long ? 11 : 14) + '" x2="100" y2="' + (long ? 21 : 18) + '" transform="rotate(' + (i * 5) + ' 100 100)"/>';
+    }
+    return '<div class="head"><h1>القبلة</h1><span class="sub">اتجاه الكعبة من ' + esc(city.name) + '</span></div>'
+        + '<section class="card compass-card">'
+        + '<div class="compass-wrap"><svg viewBox="0 0 200 200" class="compass" role="img" aria-label="بوصلة القبلة">'
+        + '<circle cx="100" cy="100" r="96" class="c-ring"/>'
+        + '<circle cx="100" cy="100" r="84" class="c-ring-2"/>'
+        + '<g class="c-ticks">' + ticks + '</g>'
+        + '<text x="100" y="40" class="c-letter">N</text>'
+        + '<text x="100" y="168" class="c-letter">S</text>'
+        + '<text x="166" y="105" class="c-letter">E</text>'
+        + '<text x="34" y="105" class="c-letter">W</text>'
+        + '<g id="qibla-needle" transform="rotate(' + rotation.toFixed(1) + ' 100 100)">'
+        + '<polygon points="100,24 93,100 107,100" class="c-needle"/>'
+        + '<circle cx="100" cy="29" r="6.5" class="c-kaaba"/>'
+        + '</g>'
+        + '<circle cx="100" cy="100" r="7" class="c-hub"/>'
+        + '</svg></div>'
+        + '<div class="compass-stats">'
+        + '<div><b>' + Math.round(bearing) + '°</b><span>زاوية القبلة</span></div>'
+        + '<div><b>' + dist + ' كم</b><span>المسافة لمكة</span></div>'
+        + '<div><b id="qibla-deg">' + (hasHeading ? Math.round(qiblaHeading) + '°' : '—') + '</b><span>اتجاه الجهاز</span></div>'
+        + '</div>'
+        + (hasHeading
+            ? '<p class="muted">لف الموبايل ببطء لحد ما السهم الذهبي يبقى لفوق، وبعدها ابقى في نفس الاتجاه.</p>'
+            : '<button class="btn gold wide" data-act="qibla-on">شغّل البوصلة</button>'
+                + '<p class="muted">لو البوصلة مشتغلتش، زاوية القبلة من الشمال هنا ' + Math.round(bearing) + ' درجة — لف الموبايل لحد ما السهم الذهبي يبقى في الاتجاه ده.</p>')
+        + '</section>';
+}
+
+/* ---------- ١٣د) شاشة صلّ الآن ---------- */
+function prayNowView() {
+    const now = new Date();
+    const city = cityOf(state);
+    const next = nextPrayer(now, city.lat, city.lng);
+    const left = next.at.getTime() - now.getTime();
+    return '<div class="fullscreen" role="dialog" aria-label="صلّ الآن">'
+        + '<div class="fs-top"><span class="fs-city">' + esc(city.name) + '</span>'
+        + '<button class="fs-x" data-act="praynow-close" aria-label="إغلاق">✕</button></div>'
+        + '<div class="fs-body">'
+        + '<span class="fs-label">' + (next.tomorrow ? 'فجر بكرة' : 'الصلاة الجاية') + '</span>'
+        + '<h1 class="fs-name">' + next.name + '</h1>'
+        + '<div class="fs-time">' + formatTime(next.minutes) + '</div>'
+        + '<div class="fs-count">' + countdownLabel(left) + '</div>'
+        + '</div>'
+        + '<div class="fs-actions"><button class="btn gold wide" data-act="praynow-done" data-key="' + next.key + '">صلّيت</button>'
+        + '<button class="btn ghost wide" data-act="praynow-close">إغلاق</button></div>'
+        + '</div>';
+}
+
 /* ---------- ١٤) الرسم ---------- */
 const appEl = document.getElementById('app');
 let tab = 'today';
 try {
     const requestedTab = new URLSearchParams(location.search).get('tab');
-    if (requestedTab && ['today', 'tasbih', 'adhkar', 'khatma', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
+    if (requestedTab && ['today', 'tasbih', 'adhkar', 'qibla', 'calendar', 'khatma', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
 } catch (e) {}
-let adhkarSet = 'morning';
+let adhkarSet = 'list';
+let prayNow = false;
 let pulse = 0;
 let flash = '';
 
 function render() {
     if (!appEl) return;
+    if (state.user && prayNow) {
+        appEl.innerHTML = prayNowView();
+        pulse = 0;
+        return;
+    }
     const body = !state.user ? signupView()
         : tab === 'tasbih' ? tasbihView()
             : tab === 'adhkar' ? adhkarView()
-                : tab === 'khatma' ? khatmaView()
-                    : tab === 'owner' ? ownerView()
-                        : todayView();
+                : tab === 'qibla' ? qiblaView()
+                    : tab === 'calendar' ? calendarView()
+                        : tab === 'khatma' ? khatmaView()
+                            : tab === 'owner' ? ownerView()
+                                : todayView();
     appEl.innerHTML = (flash ? '<div class="note">' + esc(flash) + '</div>' : '') + body + (state.user ? tabsBar() : '');
     pulse = 0;
 }
@@ -1015,6 +1359,84 @@ document.addEventListener('click', function (event) {
         render();
         return;
     }
+    if (act === 'adhkar-open') {
+        adhkarSet = el.getAttribute('data-set');
+        flash = '';
+        render();
+        window.scrollTo(0, 0);
+        return;
+    }
+    if (act === 'adhkar-back') {
+        adhkarSet = 'list';
+        render();
+        window.scrollTo(0, 0);
+        return;
+    }
+    if (act === 'prem') {
+        const prayerKey = el.getAttribute('data-key');
+        const map = Object.assign({}, state.prayerRemind || {});
+        map[prayerKey] = map[prayerKey] === false;
+        state.prayerRemind = map;
+        persist();
+        render();
+        return;
+    }
+    if (act === 'praynow') {
+        prayNow = true;
+        render();
+        return;
+    }
+    if (act === 'praynow-close') {
+        prayNow = false;
+        render();
+        return;
+    }
+    if (act === 'praynow-done') {
+        const prayerKey = el.getAttribute('data-key');
+        const list = state.prayed[today] || [];
+        if (list.indexOf(prayerKey) < 0) state = togglePrayed(state, prayerKey);
+        prayNow = false;
+        persist();
+        render();
+        return;
+    }
+    if (act === 'cal-prev' || act === 'cal-next') {
+        const base = calMonthStart();
+        const step = act === 'cal-next' ? 1 : -1;
+        const moved = new Date(base.getFullYear(), base.getMonth() + step, 1);
+        calCursor = moved.getFullYear() + '-' + String(moved.getMonth() + 1).padStart(2, '0');
+        render();
+        return;
+    }
+    if (act === 'cal-day') {
+        calSel = el.getAttribute('data-key');
+        render();
+        return;
+    }
+    if (act === 'conv-g') {
+        const input = document.getElementById('conv-g');
+        if (input && input.value) {
+            const picked = new Date(input.value + 'T00:00:00');
+            calSel = input.value;
+            calCursor = picked.getFullYear() + '-' + String(picked.getMonth() + 1).padStart(2, '0');
+            render();
+        }
+        return;
+    }
+    if (act === 'conv-h') {
+        const hd = Number((document.getElementById('conv-hd') || {}).value || 1);
+        const hm = Number((document.getElementById('conv-hm') || {}).value || 1);
+        const hy = Number((document.getElementById('conv-hy') || {}).value || 1447);
+        const converted = hijriToGregorian(hy, hm, hd);
+        calSel = dateKey(converted);
+        calCursor = converted.getFullYear() + '-' + String(converted.getMonth() + 1).padStart(2, '0');
+        render();
+        return;
+    }
+    if (act === 'qibla-on') {
+        startCompass();
+        return;
+    }
     if (act === 'install') {
         askInstall();
         return;
@@ -1093,6 +1515,7 @@ function checkReminders() {
     const now = new Date();
     const city = cityOf(state);
     const next = nextPrayer(now, city.lat, city.lng);
+    if ((state.prayerRemind || {})[next.key] === false) return;
     const msLeft = next.at.getTime() - now.getTime();
     if (msLeft <= 0 || msLeft > state.remind * 60000) return;
     let store = {};
