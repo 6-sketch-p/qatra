@@ -1405,3 +1405,12 @@ body {
         border-bottom: 0;
     }
 }
+
+/* شريط التابات: ٧ أقسام للزوار، ٨ لصاحب التطبيق */
+.tabs.tabs-7 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.tabs.tabs-8 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
