@@ -632,19 +632,33 @@ function esc(text) {
     });
 }
 
+const TAB_ICONS = {
+    today: '<path d="M3 10.6 12 3.4l9 7.2"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M10 20v-4.6h4V20"/>',
+    tasbih: '<circle cx="6.2" cy="15.2" r="1.9"/><circle cx="10.6" cy="12.4" r="1.9"/><circle cx="15" cy="9.6" r="1.9"/><circle cx="18.8" cy="6.6" r="1.9"/><path d="M4.4 18.8c2.2 1.6 4.6 1.8 7 .8"/>',
+    adhkar: '<path d="M12 6.6C10.3 5.4 8 4.9 4.6 5.1v13c3.4-.2 5.6.3 7.4 1.5 1.8-1.2 4-1.7 7.4-1.5v-13C16 4.9 13.7 5.4 12 6.6Z"/><path d="M12 6.6v13"/>',
+    quran: '<path d="M4 5.6h5.6a2.4 2.4 0 0 1 2.4 2.4v11.6a2.4 2.4 0 0 0-2.4-1.4H4Z"/><path d="M20 5.6h-5.6A2.4 2.4 0 0 0 12 8v11.6a2.4 2.4 0 0 1 2.4-1.4H20Z"/>',
+    qibla: '<circle cx="12" cy="12" r="8.4"/><path d="M12 12l3.4-3.9"/><circle cx="12" cy="12" r="1.3"/>',
+    calendar: '<rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/>',
+    khatma: '<path d="M4 7.4h6.6v12.2H4Z"/><path d="M13.4 7.4H20v12.2h-6.6Z"/><path d="M10.6 7.4 4 5.2M13.4 7.4 20 5.2"/>',
+    owner: '<circle cx="12" cy="8.6" r="3.4"/><path d="M5.4 20c0-3.5 3-6 6.6-6s6.6 2.5 6.6 6"/>',
+};
+
 function tabsBar() {
     const items = [
         { id: 'today', label: 'اليوم' },
         { id: 'tasbih', label: 'السبحة' },
         { id: 'adhkar', label: 'الأذكار' },
-        { id: 'qibla', label: 'القبلة' },
         { id: 'quran', label: 'القرآن' },
+        { id: 'qibla', label: 'القبلة' },
         { id: 'calendar', label: 'التقويم' },
         { id: 'khatma', label: 'الختمة' },
-        { id: 'owner', label: 'المالك' },
+        { id: 'owner', label: 'الملف' },
     ];
     return '<nav class="tabs" aria-label="أقسام التطبيق">' + items.map(function (item) {
-        return '<button class="tab' + (tab === item.id ? ' active' : '') + '" data-act="tab" data-tab="' + item.id + '" aria-current="' + (tab === item.id ? 'page' : 'false') + '">' + item.label + '</button>';
+        const on = tab === item.id;
+        return '<button class="tab' + (on ? ' active' : '') + '" data-act="tab" data-tab="' + item.id + '" aria-current="' + (on ? 'page' : 'false') + '">'
+            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICONS[item.id] || '') + '</svg>'
+            + '<span>' + item.label + '</span></button>';
     }).join('') + '</nav>';
 }
 
@@ -969,7 +983,8 @@ function ownerView() {
     ].map(function (row) {
         return '<div class="prayer-row"><span class="prayer-name">' + row.label + '</span><span class="prayer-time" style="font-size:15px;color:var(--ink);font-weight:600">' + row.value + '</span></div>';
     }).join('');
-    return '<div class="head"><h1>المالك</h1><span class="sub">' + esc(OWNER.name) + ' · ' + esc(OWNER.phone) + '</span></div>'
+    const ownerLine = OWNER.phone && OWNER.phone !== '01000000000' ? esc(OWNER.name) + ' · ' + esc(OWNER.phone) : esc(OWNER.name);
+    return '<div class="head"><h1>الملف</h1><span class="sub">' + ownerLine + '</span></div>'
         + '<section class="card"><div class="card-head"><span class="label">أرقامك</span></div>' + rows + '</section>'
         + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span></div>'
         + '<div class="install"><span>ثبّت التطبيق على الشاشة الرئيسية.</span><button class="btn gold small" data-act="install">ثبّت</button></div>'
