@@ -674,6 +674,13 @@ function syncNote() {
     return 'بتتصل بقاعدة البيانات…';
 }
 
+function syncShort() {
+    if (!HAS_FIREBASE) return 'على الجهاز';
+    if (syncState === 'error') return 'مشكلة مزامنة';
+    if (syncState === 'online') return 'متزامن';
+    return 'بيتصل…';
+}
+
 function esc(text) {
     return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
@@ -849,26 +856,20 @@ function todayView() {
         + [0, 5, 10, 15].map(function (value) {
             return '<button class="chip' + (state.remind === value ? ' active' : '') + '" data-act="remind" data-value="' + value + '">' + (value === 0 ? 'مقفول' : value + ' دقيقة') + '</button>';
         }).join('') + '</div>'
-        + '<p class="muted">التنبيه بيظهر وانت فاتح التطبيق. الإشعارات في الخلفية محتاجة سيرفر (شرحها في README).</p></section>'
-        + '<section class="card"><div class="card-head"><span class="label">صوت الأذان</span>'
-        + '<button class="chip' + (state.adhanSound ? ' active' : '') + '" data-act="adhan-toggle">' + (state.adhanSound ? 'بيشتغل لوحده' : 'مقفول') + '</button></div>'
-        + '<div class="chips"><button class="btn gold small" data-act="adhan-play">▶ شغّل</button>'
-        + '<button class="btn ghost small" data-act="adhan-stop">■ وقف</button></div>'
-        + '<p class="muted">أذان من المسجد الحرام. بيشتغل وقت الأذان لو خليت المفتاح مفتوح والتطبيق فاتح، وبيكمل شغال من غير إنترنت بعد أول مرة.</p></section>'
-        + '<section class="card"><div class="card-head"><span class="label">إشعارات الصلاة في الخلفية</span>'
-        + '<span class="badge">' + (pushOn() ? 'مفعّلة' : 'مقفولة') + '</span></div>'
-        + '<p class="muted">' + (pushReady()
-            ? 'إشعار يجيلك وقت الأذان والتطبيق مقفول، على نفس اختيارات التنبيه اللي فوق.'
-            : 'لسه مش متاحة — محتاجة السيرفر يتنشر الأول. لحد ساعتها التنبيه بيشتغل والتطبيق مفتوح.') + '</p>'
-        + (pushReady()
-            ? '<div class="chips"><button class="btn gold small" data-act="push-on">فعّل</button>'
-                + '<button class="btn ghost small" data-act="push-off">إيقاف</button></div>'
-            : '')
         + '</section>'
-        + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span></div>'
-        + '<div class="install"><span>ثبّت ' + esc(APP_NAME) + ' على الشاشة الرئيسية ويفتح من غير إنترنت.</span><button class="btn gold small" data-act="install">ثبّت</button></div>'
-        + '<button class="btn small" data-act="notify">فعّل إشعارات الموبايل</button>'
-        + '<p class="muted">' + syncNote() + '</p></section>';
+        + '<section class="card"><div class="card-head"><span class="label">أذان الحرم المكي</span>'
+        + '<button class="chip' + (state.adhanSound ? ' active' : '') + '" data-act="adhan-toggle">' + (state.adhanSound ? 'لوحده' : 'مقفول') + '</button></div>'
+        + '<div class="chips"><button class="btn gold small" data-act="adhan-play">▶ شغّل</button>'
+        + '<button class="btn ghost small" data-act="adhan-stop">■ وقف</button></div></section>'
+        + (pushReady()
+            ? '<section class="card"><div class="card-head"><span class="label">إشعارات الخلفية</span>'
+                + '<span class="badge">' + (pushOn() ? 'مفعّلة' : 'مقفولة') + '</span></div>'
+                + '<div class="chips"><button class="btn gold small" data-act="push-on">فعّل</button>'
+                + '<button class="btn ghost small" data-act="push-off">إيقاف</button></div></section>'
+            : '')
+        + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span><span class="badge">' + syncShort() + '</span></div>'
+        + '<div class="chips"><button class="btn gold small" data-act="install">ثبّت على الشاشة</button>'
+        + '<button class="btn ghost small" data-act="notify">فعّل الإشعارات</button></div></section>';
 }
 
 /* ---------- ١٠) شاشة السبحة ---------- */
