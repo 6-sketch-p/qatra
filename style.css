@@ -1394,3 +1394,14 @@ body {
     width: 18px;
     height: 18px;
 }
+
+/* على الشاشات الكبيرة: شريط التابات في نفس عرض المحتوى */
+@media (min-width: 520px) {
+    .tabs {
+        max-width: 480px;
+        margin-inline: auto;
+        border-radius: 18px 18px 0 0;
+        border: 1px solid var(--hairline);
+        border-bottom: 0;
+    }
+}
