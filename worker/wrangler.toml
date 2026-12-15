@@ -1,0 +1,16 @@
+name = "qatra-push"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# بيتحط بعد إنشاء الـ KV namespace:
+#   npx wrangler kv namespace create SUBS
+kv_namespaces = [
+  { binding = "SUBS", id = "PUT_KV_NAMESPACE_ID" }
+]
+
+# كل دقيقة
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true
