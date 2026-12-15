@@ -1,5 +1,5 @@
 /* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات. */
-const CACHE = 'qatra-v4';
+const CACHE = 'qatra-v5';
 const SHELL = [
     './',
     'index.html',
