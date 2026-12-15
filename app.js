@@ -6,7 +6,9 @@
 
 /* ---------- ١) الإعدادات: غيّر من هنا بس ---------- */
 const APP_NAME = 'قطرة';
-const OWNER = { name: 'يوسف', phone: '01000000000' }; // ← حط رقمك (النسخة دي عامة، متحطش رقمك الحقيقي لو اللينك هيتشارك)
+/* تاب المالك/الأدمن: بيظهر بس لصاحب التطبيق.
+   الرقم مش مكتوب هنا بشكل صريح — محفوظ كبصمة SHA-256 للرقم بعد توحيد شكله. */
+const ADMIN_PHONE_HASH = '543c6beeec1629f7f977e193dd643724dbb4a09951baf542bfd995c839686d02';
 
 const CITIES = [
     { id: 'balsfoura', name: 'بلصفورة، سوهاج', lat: 26.52383, lng: 31.73772 },
@@ -330,6 +332,46 @@ function hijriToGregorian(hy, hm, hd) {
         guess = new Date(guess.getTime() - Math.round(diff) * 86400000);
     }
     return guess;
+}
+
+/* ---------- ٣ج) بوابة تاب المالك ---------- */
+/* بتوحّد الرقم: تشيل المسافات والشرطات و+20 و0020 والصفر اللي في الأول */
+function normalizePhone(value) {
+    let digits = String(value || '').replace(/\D/g, '');
+    if (digits.indexOf('00') === 0) digits = digits.slice(2);
+    if (digits.indexOf('20') === 0 && digits.length > 10) digits = digits.slice(2);
+    if (digits.charAt(0) === '0') digits = digits.slice(1);
+    return digits;
+}
+
+let adminUnlocked = false;
+let adminChecked = '';
+
+function isAdmin() {
+    return adminUnlocked === true;
+}
+
+function checkAdmin() {
+    const normalized = normalizePhone(state.user && state.user.phone);
+    if (normalized === adminChecked) return;
+    adminChecked = normalized;
+    if (!normalized || !window.crypto || !crypto.subtle) {
+        adminUnlocked = false;
+        return;
+    }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized)).then(function (buffer) {
+        let hex = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+        const next = hex === ADMIN_PHONE_HASH;
+        if (next !== adminUnlocked) {
+            adminUnlocked = next;
+            if (!next && tab === 'owner') tab = 'today';
+            render();
+        }
+    }).catch(function () {
+        adminUnlocked = false;
+    });
 }
 
 /* ---------- ٤) الحالة والحسابات ---------- */
@@ -658,9 +700,9 @@ function tabsBar() {
         { id: 'qibla', label: 'القبلة' },
         { id: 'calendar', label: 'التقويم' },
         { id: 'khatma', label: 'الختمة' },
-        { id: 'owner', label: 'الملف' },
     ];
-    return '<nav class="tabs" aria-label="أقسام التطبيق">' + items.map(function (item) {
+    if (isAdmin()) items.push({ id: 'owner', label: 'الإدارة' });
+    return '<nav class="tabs' + (isAdmin() ? ' tabs-8' : ' tabs-7') + '" aria-label="أقسام التطبيق">' + items.map(function (item) {
         const on = tab === item.id;
         return '<button class="tab' + (on ? ' active' : '') + '" data-act="tab" data-tab="' + item.id + '" aria-current="' + (on ? 'page' : 'false') + '">'
             + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICONS[item.id] || '') + '</svg>'
@@ -999,8 +1041,8 @@ function ownerView() {
     ].map(function (row) {
         return '<div class="prayer-row"><span class="prayer-name">' + row.label + '</span><span class="prayer-time" style="font-size:15px;color:var(--ink);font-weight:600">' + row.value + '</span></div>';
     }).join('');
-    const ownerLine = OWNER.phone && OWNER.phone !== '01000000000' ? esc(OWNER.name) + ' · ' + esc(OWNER.phone) : esc(OWNER.name);
-    return '<div class="head"><h1>الملف</h1><span class="sub">' + ownerLine + '</span></div>'
+    const me = state.user || { name: '', phone: '' };
+    return '<div class="head"><h1>الإدارة</h1><span class="sub">' + esc(me.name) + (me.phone ? ' · ' + esc(me.phone) : '') + '</span></div>'
         + '<section class="card"><div class="card-head"><span class="label">أرقامك</span></div>' + rows + '</section>'
         + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span></div>'
         + '<div class="install"><span>ثبّت التطبيق على الشاشة الرئيسية.</span><button class="btn gold small" data-act="install">ثبّت</button></div>'
@@ -1662,6 +1704,8 @@ let flash = '';
 
 function render() {
     if (!appEl) return;
+    if (state.user) checkAdmin();
+    if (tab === 'owner' && !isAdmin()) tab = 'today';
     if (state.user && prayNow) {
         appEl.innerHTML = prayNowView();
         pulse = 0;
