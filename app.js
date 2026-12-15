@@ -20,6 +20,11 @@ const CITIES = [
 ];
 const DEFAULT_CITY = 'balsfoura';
 
+/* إشعارات الخلفية (Web Push): رابط سيرفر الإشعارات + المفتاح العام.
+   المفتاح ده عام ومش سر — المفتاح الخاص بيبقى في السيرفر بس. */
+const PUSH_API = ''; // مثال: 'https://qatra-push.example.workers.dev'
+const PUSH_VAPID = 'BFAdiB1IiZUGZPes0fG3qAFOPqBT6xnJTPL9mN5hiq_MAETJVpLKSZtuOZw_jEJxWVXR0mcW_c3vRznAdbYpsw';
+
 const TASBIH = [
     { value: 'subhan', label: 'سبحان الله' },
     { value: 'hamd', label: 'الحمد لله' },
@@ -484,6 +489,7 @@ function saveLocal() {
 function persist() {
     state.updatedAt = Date.now();
     saveLocal();
+    if (typeof schedulePushSync === 'function') schedulePushSync();
     if (dbRef) {
         clearTimeout(pushTimer);
         pushTimer = setTimeout(pushRemote, 700);
@@ -807,6 +813,16 @@ function todayView() {
         + '<div class="chips"><button class="btn gold small" data-act="adhan-play">▶ شغّل</button>'
         + '<button class="btn ghost small" data-act="adhan-stop">■ وقف</button></div>'
         + '<p class="muted">نغمة أذان بسيطة من المتصفح (مش تسجيل حقيقي)، وبتشتغل وقت الأذان لو خليتها مفتوحة والتطبيق فاتح.</p></section>'
+        + '<section class="card"><div class="card-head"><span class="label">إشعارات الصلاة في الخلفية</span>'
+        + '<span class="badge">' + (pushOn() ? 'مفعّلة' : 'مقفولة') + '</span></div>'
+        + '<p class="muted">' + (pushReady()
+            ? 'إشعار يجيلك وقت الأذان والتطبيق مقفول، على نفس اختيارات التنبيه اللي فوق.'
+            : 'لسه مش متاحة — محتاجة السيرفر يتنشر الأول. لحد ساعتها التنبيه بيشتغل والتطبيق مفتوح.') + '</p>'
+        + (pushReady()
+            ? '<div class="chips"><button class="btn gold small" data-act="push-on">فعّل</button>'
+                + '<button class="btn ghost small" data-act="push-off">إيقاف</button></div>'
+            : '')
+        + '</section>'
         + '<section class="card tight"><div class="card-head"><span class="label">التطبيق</span></div>'
         + '<div class="install"><span>ثبّت ' + esc(APP_NAME) + ' على الشاشة الرئيسية ويفتح من غير إنترنت.</span><button class="btn gold small" data-act="install">ثبّت</button></div>'
         + '<button class="btn small" data-act="notify">فعّل إشعارات الموبايل</button>'
@@ -1473,6 +1489,117 @@ function checkAdhan() {
     }
 }
 
+/* ---------- ١٣ز) إشعارات الخلفية (Web Push عبر Cloudflare Worker) ---------- */
+const PUSH_STATE_KEY = 'qatra.push';
+
+function pushReady() {
+    return !!PUSH_API
+        && !!PUSH_VAPID
+        && typeof navigator !== 'undefined'
+        && 'serviceWorker' in navigator
+        && 'PushManager' in window;
+}
+
+function pushOn() {
+    return localStorage.getItem(PUSH_STATE_KEY) === 'on';
+}
+
+function urlBase64ToBytes(base64) {
+    const padded = String(base64).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (String(base64).length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}
+
+function pushBody(subscription) {
+    const city = cityOf(state);
+    const prayers = {};
+    PRAYER_ONLY.forEach(function (key) {
+        prayers[key] = (state.prayerRemind || {})[key] !== false;
+    });
+    let tz = 'Africa/Cairo';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    return {
+        subscription: typeof subscription.toJSON === 'function' ? subscription.toJSON() : subscription,
+        lat: city.lat,
+        lng: city.lng,
+        city: city.name,
+        tz: tz,
+        prayers: prayers,
+        remindBefore: state.remind || 0,
+    };
+}
+
+function postJson(url, data) {
+    return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+}
+
+async function enablePush() {
+    if (!pushReady()) {
+        flash = 'إشعارات الخلفية لسه مش متاحة — محتاجة السيرفر يتنشر الأول.';
+        render();
+        return;
+    }
+    if (!('Notification' in window)) {
+        flash = 'المتصفح ده مش بيدعم الإشعارات.';
+        render();
+        return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+        flash = 'الإشعارات مرفوضة. تقدر تفتحها من إعدادات المتصفح.';
+        render();
+        return;
+    }
+    try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToBytes(PUSH_VAPID),
+        });
+        await postJson(PUSH_API + '/subscribe', pushBody(subscription));
+        localStorage.setItem(PUSH_STATE_KEY, 'on');
+        flash = 'تمام — الإشعارات هتوصلك وقت الأذان والتطبيق مقفول.';
+    } catch (e) {
+        flash = 'مش قادر أشغّل إشعارات الخلفية على الجهاز ده.';
+    }
+    render();
+}
+
+async function disablePush() {
+    try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) {
+            if (PUSH_API) await postJson(PUSH_API + '/unsubscribe', { endpoint: subscription.endpoint }).catch(function () {});
+            await subscription.unsubscribe();
+        }
+    } catch (e) {}
+    localStorage.removeItem(PUSH_STATE_KEY);
+    flash = 'إشعارات الخلفية اتوقفت.';
+    render();
+}
+
+let pushSyncTimer = null;
+
+function schedulePushSync() {
+    if (!pushReady() || !pushOn()) return;
+    clearTimeout(pushSyncTimer);
+    pushSyncTimer = setTimeout(function () {
+        navigator.serviceWorker.ready.then(function (registration) {
+            return registration.pushManager.getSubscription();
+        }).then(function (subscription) {
+            if (!subscription) return;
+            return postJson(PUSH_API + '/subscribe', pushBody(subscription));
+        }).catch(function () {});
+    }, 2500);
+}
+
 /* ---------- ١٤) الرسم ---------- */
 const appEl = document.getElementById('app');
 let tab = 'today';
@@ -1789,6 +1916,14 @@ document.addEventListener('click', function (event) {
         const number = Number(el.getAttribute('data-n'));
         if (quranPlaying === number) stopAyah();
         else playAyah(number);
+        return;
+    }
+    if (act === 'push-on') {
+        enablePush();
+        return;
+    }
+    if (act === 'push-off') {
+        disablePush();
         return;
     }
     if (act === 'adhan-play') {
