@@ -1926,6 +1926,11 @@ try {
     const requestedTab = new URLSearchParams(location.search).get('tab');
     if (requestedTab && ['today', 'salah', 'tasbih', 'adhkar', 'tips', 'quran', 'qibla', 'calendar', 'khatma', 'profile', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
 } catch (e) {}
+try {
+    const startTab = tab;
+    history.replaceState({ tab: 'today' }, '');
+    if (startTab !== 'today') history.pushState({ tab: startTab }, '');
+} catch (e) {}
 let adhkarSet = 'list';
 let prayNow = false;
 let pulse = 0;
@@ -1996,7 +2001,12 @@ document.addEventListener('click', function (event) {
         return;
     }
     if (act === 'home') {
+        const st = history.state || {};
+        if (st.tab && st.tab !== 'today') {
+            try { history.back(); return; } catch (e) {}
+        }
         tab = 'today';
+        adhkarSet = 'list';
         flash = '';
         render();
         window.scrollTo(0, 0);
@@ -2008,10 +2018,13 @@ document.addEventListener('click', function (event) {
         return;
     }
     if (act === 'tab') {
-        tab = el.getAttribute('data-tab');
+        const next = el.getAttribute('data-tab');
+        if (!next || next === tab) return;
+        tab = next;
         flash = '';
         render();
         window.scrollTo(0, 0);
+        try { history.pushState({ tab: next }, ''); } catch (e) {}
         return;
     }
     if (act === 'tap') {
@@ -2415,6 +2428,18 @@ document.addEventListener('input', function (event) {
     quranFilter = String(event.target.value || '').trim();
     const box = document.getElementById('q-list');
     if (box) box.innerHTML = quranRows();
+});
+
+/* زرار الرجوع بتاع الموبايل: قسم ← الرئيسية، ومن الرئيسية يخرج من التطبيق. */
+window.addEventListener('popstate', function (event) {
+    const st = event.state || {};
+    let next = st.tab || 'today';
+    if (next === 'owner' && !isAdmin()) next = 'today';
+    tab = next;
+    if (next === 'today') { adhkarSet = 'list'; tipsAll = false; }
+    flash = '';
+    render();
+    window.scrollTo(0, 0);
 });
 
 /* ---------- ١٧) التشغيل ---------- */
