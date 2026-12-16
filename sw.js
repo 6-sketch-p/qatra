@@ -60,7 +60,7 @@ function networkFirst(request) {
                 if (cached) done(cached);
             });
         }, 2500);
-        fetch(request).then(function (response) {
+        fetch(request, { cache: 'no-cache' }).then(function (response) {
             clearTimeout(timer);
             remember(request, response);
             done(response);
