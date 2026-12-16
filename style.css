@@ -1699,3 +1699,77 @@ body {
     border-radius: 999px;
     padding: 6px 12px 6px 14px;
 }
+
+/* ---------- أذكار بعد الصلاة ---------- */
+.salah-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.salah-row:first-child { padding-top: 2px; }
+.salah-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+.salah-text {
+    font-size: 17px;
+    line-height: 1.95;
+    font-weight: 600;
+    color: var(--ink);
+    font-family: "Noto Naskh Arabic", "Traditional Arabic", "Scheherazade New", serif;
+}
+
+.salah-verse {
+    margin: 0;
+    font-size: 15px;
+    line-height: 2.05;
+    color: var(--ink-2);
+    font-family: "Noto Naskh Arabic", "Traditional Arabic", "Scheherazade New", serif;
+}
+
+.salah-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.salah-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-deep);
+    min-width: 48px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: right;
+}
+
+.salah-row.done .salah-text { color: var(--ink-2); }
+
+.grid-prog {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-end: 8px;
+    flex: 0 0 auto;
+    width: 72px;
+}
+
+.grid-card.wide {
+    flex-wrap: wrap;
+}
+
+.grid-card.wide .grid-prog {
+    flex: 0 0 100%;
+    order: 9;
+    width: auto;
+    margin: 2px 0 0;
+}
+
+.grid-prog .mini-bar { max-width: none; }
+
+.grid-prog-n {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-deep);
+}
