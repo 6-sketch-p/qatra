@@ -1481,6 +1481,7 @@ const QURAN_AUDIO_64 = 'https://cdn.islamic.network/quran/audio/64/ar.alafasy/';
 let quranMode = 'surah';
 let quranData = null;
 let quranLoad = 'idle'; /* idle | loading | ready | failed */
+let quranTries = 0;
 let quranError = '';
 let quranOpen = null;
 let quranPlaying = 0;
@@ -1494,6 +1495,7 @@ function loadQuran() {
     if (quranLoad === 'loading' || quranLoad === 'ready') return;
     quranLoad = 'loading';
     quranError = '';
+    quranTries += 1;
     let timer = null;
     let controller = null;
     const options = {};
@@ -1501,7 +1503,7 @@ function loadQuran() {
         if (typeof AbortController === 'function') {
             controller = new AbortController();
             options.signal = controller.signal;
-            timer = setTimeout(function () { try { controller.abort(); } catch (e) {} }, 20000);
+            timer = setTimeout(function () { try { controller.abort(); } catch (e) {} }, 25000);
         }
     } catch (e) {}
     fetch(QURAN_DATA, options).then(function (response) {
@@ -1516,6 +1518,12 @@ function loadQuran() {
         render();
     }).catch(function () {
         if (timer) clearTimeout(timer);
+        /* محاولة تانية لوحدها قبل ما نطلع خطأ — أول تحميل بيبقى أبطأ من اللي بعده */
+        if (quranTries < 2) {
+            quranLoad = 'idle';
+            setTimeout(function () { loadQuran(); }, 800);
+            return;
+        }
         quranLoad = 'failed';
         quranError = 'مش قادر أفتح نص القرآن. اتأكد من الإنترنت وجرّب تاني.';
         render();
@@ -2325,6 +2333,7 @@ document.addEventListener('click', function (event) {
     }
     if (act === 'quran-reload') {
         quranLoad = 'idle';
+        quranTries = 0;
         quranError = '';
         render();
         return;

@@ -1,13 +1,12 @@
 /* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات.
    قاعدة مهمة: مفيش رد فاشل بيتحفظ. قبل كده أي رد غلط (زي 429 من API) كان بيتخزن
    وبيفضل يترجع للأبد، فالحاجة اللي فشلت مرة كانت بتفضل فاشلة حتى والنت شغال. */
-const CACHE = 'qatra-v8';
+const CACHE = 'qatra-v9';
 const SHELL = [
     './',
     'index.html',
     'app.js',
     'style.css',
-    'quran.json',
     'manifest.webmanifest',
     'adhan.mp3',
     'icon-192.png',
