@@ -1470,19 +1470,74 @@ function prayNowView() {
         + '</div>';
 }
 
-/* ---------- ١٣هـ) القرآن: نص من alquran.cloud وتلاوة من islamic.network ---------- */
-const QURAN_API = 'https://api.alquran.cloud/v1';
-const QURAN_AUDIO = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/';
-const SURAH_KEY = 'qatra.quran.surahs';
+/* ---------- ١٣هـ) القرآن: النص محفوظ جوّه التطبيق (quran.json) والتلاوة من islamic.network ----------
+   قبل كده كان النص بيتجاب من api.alquran.cloud سورة سورة، والـAPI ده بيحدد الطلبات
+   بـ12 طلب في الثانية لكل IP ويرجّع 429 «API rate limit exceeded» من غير بيانات،
+   فأغلب السور كانت بتفشل. النص دلوقتي جزء من التطبيق نفسه: بيفتح فورًا، بيشتغل
+   من غير إنترنت، ومفيش أي طلب شبكة غير صوت التلاوة. */
+const QURAN_DATA = 'quran.json';
+const QURAN_AUDIO_128 = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/';
+const QURAN_AUDIO_64 = 'https://cdn.islamic.network/quran/audio/64/ar.alafasy/';
 let quranMode = 'surah';
-let quranList = [];
-let quranLoaded = false;
-let quranFailed = '';
+let quranData = null;
+let quranLoad = 'idle'; /* idle | loading | ready | failed */
+let quranError = '';
 let quranOpen = null;
-let quranBusy = false;
 let quranPlaying = 0;
 let quranAudio = null;
+let quranAudioTier = 128;
+let quranAudioNote = '';
 let quranFilter = '';
+
+/* تحميل نص القرآن مرة واحدة (ملف جوّه الموقع، والـservice worker بيحفظه) */
+function loadQuran() {
+    if (quranLoad === 'loading' || quranLoad === 'ready') return;
+    quranLoad = 'loading';
+    quranError = '';
+    let timer = null;
+    let controller = null;
+    const options = {};
+    try {
+        if (typeof AbortController === 'function') {
+            controller = new AbortController();
+            options.signal = controller.signal;
+            timer = setTimeout(function () { try { controller.abort(); } catch (e) {} }, 20000);
+        }
+    } catch (e) {}
+    fetch(QURAN_DATA, options).then(function (response) {
+        if (!response || !response.ok) throw new Error('http ' + (response ? response.status : '0'));
+        return response.json();
+    }).then(function (data) {
+        if (!data || !data.surahs || !data.surahs.length) throw new Error('empty');
+        if (timer) clearTimeout(timer);
+        quranData = data;
+        quranLoad = 'ready';
+        try { localStorage.removeItem('qatra.quran.surahs'); } catch (e) {}
+        render();
+    }).catch(function () {
+        if (timer) clearTimeout(timer);
+        quranLoad = 'failed';
+        quranError = 'مش قادر أفتح نص القرآن. اتأكد من الإنترنت وجرّب تاني.';
+        render();
+    });
+}
+
+function surahByNumber(number) {
+    if (!quranData) return null;
+    for (let i = 0; i < quranData.surahs.length; i++) if (quranData.surahs[i].n === number) return quranData.surahs[i];
+    return null;
+}
+
+/* رقم أول آية في السورة في المصحف كله — بيستخدمه مشغّل التلاوة */
+function surahOffset(number) {
+    if (!quranData) return 1;
+    let first = 1;
+    for (let i = 0; i < quranData.surahs.length; i++) {
+        if (quranData.surahs[i].n === number) return first;
+        first += quranData.surahs[i].c;
+    }
+    return 1;
+}
 
 function audioEl() {
     if (!quranAudio) {
@@ -1498,18 +1553,32 @@ function audioEl() {
                 render();
             }
         });
+        /* لو جودة 128 مش راضية تتحمّل، بنجرب 64 مرة واحدة، وبعدها بنقول للمستخدم */
+        quranAudio.addEventListener('error', function () {
+            if (!quranPlaying) return;
+            if (quranAudioTier === 128) {
+                quranAudioTier = 64;
+                playAyah(quranPlaying, true);
+                return;
+            }
+            quranAudioNote = 'التلاوة مش راضية تتحمّل. اتأكد من الإنترنت وجرّب تاني.';
+            quranPlaying = 0;
+            render();
+        });
     }
     return quranAudio;
 }
 
-function playAyah(globalNumber) {
+function playAyah(globalNumber, keepTier) {
+    if (!keepTier) quranAudioTier = 128;
     quranPlaying = globalNumber;
+    quranAudioNote = '';
     const audio = audioEl();
-    audio.src = QURAN_AUDIO + globalNumber + '.mp3';
+    audio.src = (quranAudioTier === 128 ? QURAN_AUDIO_128 : QURAN_AUDIO_64) + globalNumber + '.mp3';
     const started = audio.play();
     if (started && started.catch) {
         started.catch(function () {
-            flash = 'المتصفح منع التشغيل. دوس زرار التشغيل تاني.';
+            quranAudioNote = 'المتصفح منع التشغيل. دوس زرار التشغيل تاني.';
             quranPlaying = 0;
             render();
         });
@@ -1518,95 +1587,65 @@ function playAyah(globalNumber) {
 }
 
 function stopAyah() {
-    if (quranAudio) quranAudio.pause();
+    if (quranAudio) {
+        try { quranAudio.pause(); } catch (e) {}
+    }
     quranPlaying = 0;
     render();
-}
-
-function fetchSurahs() {
-    if (quranLoaded || quranBusy) return;
-    try {
-        const cached = localStorage.getItem(SURAH_KEY);
-        if (cached) {
-            quranList = JSON.parse(cached);
-            quranLoaded = true;
-        }
-    } catch (e) {}
-    quranBusy = true;
-    quranFailed = '';
-    fetch(QURAN_API + '/surah').then(function (response) { return response.json(); }).then(function (data) {
-        quranList = (data && data.data) || [];
-        quranLoaded = quranList.length > 0;
-        try { localStorage.setItem(SURAH_KEY, JSON.stringify(quranList)); } catch (e) {}
-        quranBusy = false;
-        render();
-    }).catch(function () {
-        quranBusy = false;
-        quranFailed = 'مش قادر أجيب قائمة السور. اتأكد من الإنترنت وجرّب تاني.';
-        render();
-    });
-}
-
-function cleanAyah(text) {
-    return String(text || '').replace(/\ufeff/g, '').replace(/\s+/g, ' ').trim();
 }
 
 function openSurah(number) {
-    quranBusy = true;
-    quranOpen = null;
-    quranPlaying = 0;
+    const surah = surahByNumber(number);
+    if (!surah) {
+        quranError = 'مش قادر أفتح السورة. جرّب تاني.';
+        quranLoad = quranData ? 'ready' : 'failed';
+        render();
+        return;
+    }
+    stopAyah();
+    quranAudioNote = '';
+    const first = surahOffset(number);
+    quranOpen = {
+        title: surah.name,
+        sub: surah.c + ' آية · ' + (surah.t === 'm' ? 'مدنية' : 'مكية'),
+        kind: 'surah',
+        number: surah.n,
+        ayahs: surah.a.map(function (pair, index) {
+            return { n: first + index, text: pair[0], numberInSurah: index + 1, juz: pair[1], surahName: surah.name };
+        }),
+    };
     render();
-    fetch(QURAN_API + '/surah/' + number).then(function (response) { return response.json(); }).then(function (data) {
-        const surah = data && data.data;
-        if (!surah || !surah.ayahs) throw new Error('empty');
-        quranOpen = {
-            title: surah.name,
-            sub: surah.numberOfAyahs + ' آية · ' + (surah.revelationType === 'Medinan' ? 'مدنية' : 'مكية'),
-            kind: 'surah',
-            number: surah.number,
-            ayahs: surah.ayahs.map(function (item) {
-                return { n: item.number, text: cleanAyah(item.text), numberInSurah: item.numberInSurah, juz: item.juz, surahName: surah.name };
-            }),
-        };
-        quranBusy = false;
-        render();
-    }).catch(function () {
-        quranBusy = false;
-        quranFailed = 'مش قادر أجيب السورة. جرّب تاني.';
-        render();
-    });
+    window.scrollTo(0, 0);
 }
 
 function openJuz(number) {
-    quranBusy = true;
-    quranOpen = null;
-    quranPlaying = 0;
-    render();
-    fetch(QURAN_API + '/juz/' + number + '/quran-uthmani').then(function (response) { return response.json(); }).then(function (data) {
-        const juz = data && data.data;
-        if (!juz || !juz.ayahs) throw new Error('empty');
-        quranOpen = {
-            title: 'الجزء ' + number,
-            sub: juz.ayahs.length + ' آية · من ' + (juz.ayahs[0].surah ? juz.ayahs[0].surah.name : '') + ' إلى ' + (juz.ayahs[juz.ayahs.length - 1].surah ? juz.ayahs[juz.ayahs.length - 1].surah.name : ''),
-            kind: 'juz',
-            number: number,
-            ayahs: juz.ayahs.map(function (item) {
-                return {
-                    n: item.number,
-                    text: cleanAyah(item.text),
-                    numberInSurah: item.numberInSurah,
-                    juz: item.juz,
-                    surahName: item.surah ? item.surah.name : '',
-                };
-            }),
-        };
-        quranBusy = false;
-        render();
-    }).catch(function () {
-        quranBusy = false;
-        quranFailed = 'مش قادر أجيب الجزء. جرّب تاني.';
-        render();
+    if (!quranData) return;
+    stopAyah();
+    quranAudioNote = '';
+    const list = [];
+    let global = 1;
+    quranData.surahs.forEach(function (surah) {
+        surah.a.forEach(function (pair, index) {
+            if (pair[1] === number) {
+                list.push({ n: global, text: pair[0], numberInSurah: index + 1, juz: pair[1], surahName: surah.name });
+            }
+            global += 1;
+        });
     });
+    if (!list.length) {
+        quranError = 'مش قادر أفتح الجزء. جرّب تاني.';
+        render();
+        return;
+    }
+    quranOpen = {
+        title: 'الجزء ' + number,
+        sub: list.length + ' آية · من ' + list[0].surahName + ' إلى ' + list[list.length - 1].surahName,
+        kind: 'juz',
+        number: number,
+        ayahs: list,
+    };
+    render();
+    window.scrollTo(0, 0);
 }
 
 function quranReader() {
@@ -1620,24 +1659,28 @@ function quranReader() {
             + '<button class="ayah-play' + (on ? ' on' : '') + '" data-act="ayah" data-n="' + item.n + '" aria-label="تلاوة الآية">' + (on ? '⏸' : '▶') + '</button></div>'
             + '<p class="ayah-text">' + esc(item.text) + '</p></div>';
     }).join('');
+    const note = quranAudioNote
+        ? '<p class="muted">' + esc(quranAudioNote) + '</p>'
+        : '<p class="muted">التلاوة بصوت مشاري العفاسي، آية آية، من غير ما تحتاج تحمّل حاجة.</p>';
     return '<div class="head"><button class="back" data-act="quran-back">‹ القرآن</button>'
         + '<h1>' + esc(list.title) + '</h1><span class="sub">' + esc(list.sub) + '</span></div>'
         + '<section class="card tight quran-bar"><div class="chips">'
         + '<button class="btn gold small" data-act="quran-playall">▶ شغّل من الأول</button>'
         + '<button class="btn ghost small" data-act="quran-stop">■ وقف</button>'
-        + '</div><p class="muted">التلاوة بصوت مشاري العفاسي، آية آية، من غير ما تحتاج تحمّل حاجة.</p></section>'
+        + '</div>' + note + '</section>'
         + '<section class="card quran-body">' + ayahs + '</section>';
 }
 
 function quranRows() {
-    const rows = quranList.filter(function (surah) {
+    const surahs = quranData ? quranData.surahs : [];
+    const rows = surahs.filter(function (surah) {
         if (!quranFilter) return true;
-        return surah.name.indexOf(quranFilter) >= 0 || String(surah.number) === quranFilter;
+        return surah.name.indexOf(quranFilter) >= 0 || String(surah.n) === quranFilter;
     }).map(function (surah) {
-        return '<button class="set-row" data-act="quran-open" data-n="' + surah.number + '">'
-            + '<span class="set-icon surah-num">' + surah.number + '</span>'
+        return '<button class="set-row" data-act="quran-open" data-n="' + surah.n + '">'
+            + '<span class="set-icon surah-num">' + surah.n + '</span>'
             + '<span class="set-body"><span class="set-name">' + esc(surah.name) + '</span>'
-            + '<span class="set-meta">' + surah.numberOfAyahs + ' آية · ' + (surah.revelationType === 'Medinan' ? 'مدنية' : 'مكية') + '</span></span>'
+            + '<span class="set-meta">' + surah.c + ' آية · ' + (surah.t === 'm' ? 'مدنية' : 'مكية') + '</span></span>'
             + '<span class="set-chev">‹</span></button>';
     }).join('');
     return rows || '<p class="muted">مفيش سورة بالاسم ده.</p>';
@@ -1645,11 +1688,11 @@ function quranRows() {
 
 function quranView() {
     if (quranOpen) return quranReader();
-    if (!quranLoaded && !quranBusy) fetchSurahs();
+    if (quranLoad === 'idle') loadQuran();
     const head = '<div class="head"><h1>القرآن</h1><span class="sub">114 سورة · نص عثماني وتلاوة</span></div>';
-    if (quranBusy) return head + '<section class="card"><p class="muted">بيحمّل…</p></section>';
-    if (quranFailed) {
-        return head + '<section class="card"><p class="muted">' + esc(quranFailed) + '</p>'
+    if (quranLoad === 'loading') return head + '<section class="card"><p class="muted">بيحمّل…</p></section>';
+    if (quranLoad === 'failed') {
+        return head + '<section class="card"><p class="muted">' + esc(quranError || 'مش قادر أفتح نص القرآن. جرّب تاني.') + '</p>'
             + '<button class="btn gold small" data-act="quran-reload">جرّب تاني</button></section>';
     }
     const modes = '<section class="card tight"><div class="chips">'
@@ -1664,7 +1707,8 @@ function quranView() {
     return head + modes
         + '<section class="card tight"><div class="field">'
         + '<input id="q-search" type="search" placeholder="دوّر على سورة بالاسم أو الرقم" aria-label="بحث في السور" value="' + esc(quranFilter) + '"></div></section>'
-        + '<section class="card"><div class="set-list" id="q-list">' + quranRows() + '</div></section>';
+        + '<section class="card"><div class="set-list" id="q-list">' + quranRows() + '</div></section>'
+        + '<p class="muted">النص العثماني من مشروع تنزيل · التلاوة: مشاري العفاسي</p>';
 }
 
 /* ---------- ١٣و) صوت الأذان ---------- */
@@ -2273,15 +2317,15 @@ document.addEventListener('click', function (event) {
     if (act === 'quran-back') {
         stopAyah();
         quranOpen = null;
-        quranFailed = '';
+        quranError = '';
+        quranAudioNote = '';
         render();
         window.scrollTo(0, 0);
         return;
     }
     if (act === 'quran-reload') {
-        quranLoaded = false;
-        quranFailed = '';
-        fetchSurahs();
+        quranLoad = 'idle';
+        quranError = '';
         render();
         return;
     }

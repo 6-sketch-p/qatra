@@ -1,10 +1,13 @@
-/* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات. */
-const CACHE = 'qatra-v7';
+/* قطرة — service worker: بيخلي التطبيق يفتح من غير إنترنت + بيستقبل الإشعارات.
+   قاعدة مهمة: مفيش رد فاشل بيتحفظ. قبل كده أي رد غلط (زي 429 من API) كان بيتخزن
+   وبيفضل يترجع للأبد، فالحاجة اللي فشلت مرة كانت بتفضل فاشلة حتى والنت شغال. */
+const CACHE = 'qatra-v8';
 const SHELL = [
     './',
     'index.html',
     'app.js',
     'style.css',
+    'quran.json',
     'manifest.webmanifest',
     'adhan.mp3',
     'icon-192.png',
@@ -13,6 +16,8 @@ const SHELL = [
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
 ];
+/* ملفات الكود: الشبكة الأول عشان أي تعديل يوصل فورًا، والكاش بديل لو النت وقع. */
+const NETWORK_FIRST = /(^|\/)(index\.html|app\.js|style\.css)$/;
 
 self.addEventListener('install', function (event) {
     event.waitUntil(
@@ -34,17 +39,50 @@ self.addEventListener('activate', function (event) {
     );
 });
 
+function remember(request, response) {
+    if (!response || !response.ok) return;
+    const copy = response.clone();
+    caches.open(CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
+}
+
 self.addEventListener('fetch', function (event) {
     if (event.request.method !== 'GET') return;
-    event.respondWith(
-        caches.match(event.request).then(function (cached) {
-            /* بنرجّع المحفوظ فورًا، وبنحدّثه في الخلفية — فالملف الجديد بيوصل من غير ما يقطع الاستخدام */
-            const fresh = fetch(event.request).then(function (response) {
-                const copy = response.clone();
-                caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); }).catch(function () {});
+    const url = new URL(event.request.url);
+
+    /* حاجات برة الموقع (صوت التلاوة، سكريبتات فايربيز): المحفوظ لو موجود، وإلا الشبكة.
+       مش بنحفظ أي حاجة هنا، عشان أي رد فاشل ما يقفلش الصوت أو السكريبت للأبد. */
+    if (url.origin !== self.location.origin) {
+        event.respondWith(
+            caches.match(event.request).then(function (cached) {
+                return cached || fetch(event.request);
+            })
+        );
+        return;
+    }
+
+    if (NETWORK_FIRST.test(url.pathname)) {
+        event.respondWith(
+            fetch(event.request).then(function (response) {
+                remember(event.request, response);
                 return response;
             }).catch(function () {
-                return cached || caches.match('index.html');
+                return caches.match(event.request).then(function (cached) {
+                    if (cached) return cached;
+                    if (event.request.mode === 'navigate') return caches.match('index.html');
+                    return Response.error();
+                });
+            })
+        );
+        return;
+    }
+
+    event.respondWith(
+        caches.match(event.request).then(function (cached) {
+            const fresh = fetch(event.request).then(function (response) {
+                remember(event.request, response);
+                return response;
+            }).catch(function () {
+                return cached || Response.error();
             });
             return cached || fresh;
         })
