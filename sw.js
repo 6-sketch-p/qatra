@@ -44,6 +44,41 @@ function remember(request, response) {
     caches.open(CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
 }
 
+
+/* الشبكة الأول، بس من غير ما نعلّق التطبيق: لو الشبكة اتأخرت أكتر من ٢.٥ ثانية
+   بنفتح من المحفوظ فورًا، والتحديث بيكمل في الخلفية للمرة الجاية. */
+function networkFirst(request) {
+    return new Promise(function (resolve) {
+        let settled = false;
+        const done = function (response) {
+            if (settled) return;
+            settled = true;
+            resolve(response);
+        };
+        const timer = setTimeout(function () {
+            caches.match(request).then(function (cached) {
+                if (cached) done(cached);
+            });
+        }, 2500);
+        fetch(request).then(function (response) {
+            clearTimeout(timer);
+            remember(request, response);
+            done(response);
+        }).catch(function () {
+            clearTimeout(timer);
+            caches.match(request).then(function (cached) {
+                if (cached) return done(cached);
+                if (request.mode === 'navigate') {
+                    return caches.match('index.html').then(function (page) {
+                        done(page || Response.error());
+                    });
+                }
+                done(Response.error());
+            });
+        });
+    });
+}
+
 self.addEventListener('fetch', function (event) {
     if (event.request.method !== 'GET') return;
     const url = new URL(event.request.url);
@@ -60,18 +95,7 @@ self.addEventListener('fetch', function (event) {
     }
 
     if (NETWORK_FIRST.test(url.pathname)) {
-        event.respondWith(
-            fetch(event.request).then(function (response) {
-                remember(event.request, response);
-                return response;
-            }).catch(function () {
-                return caches.match(event.request).then(function (cached) {
-                    if (cached) return cached;
-                    if (event.request.mode === 'navigate') return caches.match('index.html');
-                    return Response.error();
-                });
-            })
-        );
+        event.respondWith(networkFirst(event.request));
         return;
     }
 

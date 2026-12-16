@@ -1679,11 +1679,23 @@ function quranReader() {
         + '<section class="card quran-body">' + ayahs + '</section>';
 }
 
+/* البحث في السور بيتجاهل التشكيل والهمزات، عشان «الكهف» تلاقي «سُورَةُ الكَهۡفِ» */
+function plainArabic(text) {
+    return String(text || '')
+        .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u08d3-\u08ff]/g, '')
+        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+        .replace(/\u0649/g, '\u064a')
+        .replace(/\u0629/g, '\u0647')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 function quranRows() {
     const surahs = quranData ? quranData.surahs : [];
+    const needle = plainArabic(quranFilter);
     const rows = surahs.filter(function (surah) {
-        if (!quranFilter) return true;
-        return surah.name.indexOf(quranFilter) >= 0 || String(surah.n) === quranFilter;
+        if (!needle) return true;
+        return plainArabic(surah.name).indexOf(needle) >= 0 || String(surah.n) === quranFilter;
     }).map(function (surah) {
         return '<button class="set-row" data-act="quran-open" data-n="' + surah.n + '">'
             + '<span class="set-icon surah-num">' + surah.n + '</span>'
