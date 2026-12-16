@@ -62,6 +62,15 @@ const POST_PRAYER = [
     { id: 'pp2', text: 'الحمد لله', target: 33 },
     { id: 'pp3', text: 'الله أكبر', target: 34 },
 ];
+const SALAH_SEQ = [
+    { id: 'ps1', text: 'أَسْتَغْفِرُ اللهَ', times: 3, ref: 'رواه مسلم 591' },
+    { id: 'ps2', text: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', times: 1, ref: 'رواه مسلم 591' },
+    { id: 'pp1', text: 'سُبْحَانَ اللهِ', times: 33, ref: 'رواه البخاري 843' },
+    { id: 'pp2', text: 'الْحَمْدُ لِلَّهِ', times: 33, ref: 'رواه البخاري 843' },
+    { id: 'pp3', text: 'اللهُ أَكْبَرُ', times: 34, ref: 'رواه البخاري 843' },
+    { id: 'ps4', text: 'آيَةُ الْكُرْسِيّ', times: 1, ref: 'سورة البقرة 255 — تُقرأ بعد كل صلاة مكتوبة', verse: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ' },
+    { id: 'ps3', text: 'لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', times: 1, ref: 'رواه مسلم 597' },
+];
 const TASHAHHUD = [
     { id: 't1', text: 'اللهم صل على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد', target: 1 },
     { id: 't2', text: 'اللهم إني أعوذ بك من عذاب القبر، ومن عذاب جهنم، ومن فتنة المحيا والممات، ومن فتنة المسيح الدجال', target: 1 },
@@ -428,6 +437,23 @@ function dateKey(date) {
     return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 }
 
+let lastDayKey = dateKey(new Date());
+
+/* لو التطبيق فاتح لآخر اليوم: نصفر العدادات اليومية ونبدّل النصائح لوحدنا. */
+function ensureDay() {
+    const todayK = dateKey(new Date());
+    if (todayK === lastDayKey) return false;
+    lastDayKey = todayK;
+    const prefix = todayK + '|';
+    Object.keys(state.adhkar || {}).forEach(function (key) {
+        if (key.indexOf(prefix) !== 0) delete state.adhkar[key];
+    });
+    state.adhkarDay = todayK;
+    state = Object.assign({}, state);
+    saveLocal();
+    return true;
+}
+
 function streakOf(days) {
     const cursor = new Date();
     let streak = 0;
@@ -722,6 +748,7 @@ const TAB_ICONS = {
     qibla: '<circle cx="12" cy="12" r="8.4"/><path d="M12 12l3.4-3.9"/><circle cx="12" cy="12" r="1.3"/>',
     calendar: '<rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/>',
     khatma: '<path d="M4 7.4h6.6v12.2H4Z"/><path d="M13.4 7.4H20v12.2h-6.6Z"/><path d="M10.6 7.4 4 5.2M13.4 7.4 20 5.2"/>',
+    salah: '<path d="M4.4 19.4h15.2"/><path d="M6.6 19.4c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4"/><path d="M12 3.4v5.2"/><circle cx="12" cy="10.6" r="1.9"/>',
     tips: '<path d="M12 3.6a5.4 5.4 0 0 1 3.2 9.7c-.6.5-.9 1.1-.9 1.7v.6H9.7v-.6c0-.6-.3-1.2-.9-1.7A5.4 5.4 0 0 1 12 3.6Z"/><path d="M10 18.6h4"/><path d="M10.6 21h2.8"/>',
     profile: '<circle cx="12" cy="8.4" r="3.3"/><path d="M5.6 19.6c0-3.4 2.9-5.8 6.4-5.8s6.4 2.4 6.4 5.8"/>',
     owner: '<circle cx="12" cy="8.6" r="3.4"/><path d="M5.4 20c0-3.5 3-6 6.6-6s6.6 2.5 6.6 6"/>',
@@ -807,9 +834,6 @@ function todayView() {
     const prayedToday = state.prayed[today] || [];
     const left = next.at.getTime() - now.getTime();
     const verse = todayVerses();
-    const postTotal = POST_PRAYER.reduce(function (sum, item) {
-        return sum + ((state.adhkar[today + '|' + item.id] || 0) >= item.target ? 1 : 0);
-    }, 0);
 
     const prayerRows = PRAYERS.map(function (prayer) {
         const isPrayer = prayer.key !== 'sunrise';
@@ -827,10 +851,6 @@ function todayView() {
             + '</div></div>';
     }).join('');
 
-    const postChips = POST_PRAYER.map(function (item) {
-        const count = state.adhkar[today + '|' + item.id] || 0;
-        return '<button class="chip' + (count >= item.target ? ' active' : '') + '" data-act="pp" data-id="' + item.id + '">' + item.text + ' · ' + Math.min(count, item.target) + '/' + item.target + '</button>';
-    }).join('');
 
     return '<div class="head">'
         + '<h1>' + esc(APP_NAME) + '</h1>'
@@ -849,8 +869,6 @@ function todayView() {
         + prayerRows
         + '</section>'
         + sectionsGrid()
-        + '<section class="card"><div class="card-head"><span class="label">تسبيح بعد الصلاة</span><span class="badge">' + postTotal + ' من 3</span></div>'
-        + '<div class="chips">' + postChips + '</div></section>'
         + '<section class="card"><div class="card-head"><span class="label">عدّاد الصدقة</span><span class="muted">النهاردة ' + (state.sadaqa[today] || 0) + ' مرة</span></div>'
         + '<div class="chips"><button class="btn gold small" data-act="sadaqa" data-delta="1">+ صدقة</button><button class="btn ghost small" data-act="sadaqa" data-delta="-1">رجّع</button></div></section>'
         + '<section class="card"><div class="card-head"><span class="label">آية اليوم</span></div>'
@@ -863,6 +881,7 @@ function todayView() {
 /* ---------- ١٠) شاشة السبحة ---------- */
 /* ---------- ٩ب) شبكة الأقسام (بدل شريط التابات) ---------- */
 const SECTIONS = [
+    { id: 'salah', name: 'أذكار بعد الصلاة', meta: 'تسبيح وآية الكرسي', wide: true },
     { id: 'tasbih', name: 'السبحة', meta: '٣٣ قطرة والوعاء' },
     { id: 'adhkar', name: 'الأذكار', meta: 'وردك اليومي' },
     { id: 'quran', name: 'القرآن', meta: '١١٤ سورة وتلاوة' },
@@ -875,12 +894,18 @@ const SECTIONS = [
 
 function sectionsGrid() {
     const items = SECTIONS.slice();
-    if (isAdmin()) items.push({ id: 'owner', name: 'الإدارة', meta: 'إحصائياتك' });
+    if (isAdmin()) items.push({ id: 'owner', name: 'الإدارة', meta: 'إحصائياتك', wide: true });
+    const prog = salahProgress();
+    const percent = Math.round((prog.done / prog.total) * 100);
     return '<div class="grid">' + items.map(function (item) {
-        return '<button class="grid-card' + (item.id === 'owner' ? ' wide' : '') + '" data-act="tab" data-tab="' + item.id + '">'
+        const extra = item.id === 'salah'
+            ? '<span class="grid-prog"><span class="mini-bar"><i style="width:' + percent + '%"></i></span><span class="grid-prog-n">' + latn(prog.done) + '/' + latn(prog.total) + '</span></span>'
+            : '';
+        return '<button class="grid-card' + (item.wide ? ' wide' : '') + '" data-act="tab" data-tab="' + item.id + '">'
             + '<span class="grid-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICONS[item.id] || '') + '</svg></span>'
             + '<span class="grid-name">' + item.name + '</span>'
             + '<span class="grid-meta">' + item.meta + '</span>'
+            + extra
             + '<span class="grid-chev">‹</span>'
             + '</button>';
     }).join('') + '</div>';
@@ -1094,8 +1119,44 @@ function adhkarView() {
         + '<section class="card">' + items + '</section>';
 }
 
-/* ---------- ١١ب) نصائح دينية ---------- */
+/* ---------- ١١ب) نصائح دينية (بتتغير كل يوم لوحدها) ---------- */
 let tipsFilter = 'all';
+let tipsAll = false;
+
+function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function dayNumber() {
+    const now = new Date();
+    return Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+}
+
+/* نفس الاختيار لكل الناس في نفس اليوم، وبيتغير لوحده عند ١٢ بالليل. */
+function dailyTips() {
+    const want = { ayah: 3, hadith: 2, naseeha: 1 };
+    const seed = dayNumber();
+    const out = [];
+    ['ayah', 'hadith', 'naseeha'].forEach(function (kind, gi) {
+        const pool = TIPS.filter(function (tip) { return tip.kind === kind; });
+        if (!pool.length) return;
+        const rnd = mulberry32(seed * 97 + gi * 31 + 7);
+        const order = pool.map(function (_, i) { return i; });
+        for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(rnd() * (i + 1));
+            const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+        }
+        order.slice(0, Math.min(want[kind], pool.length)).forEach(function (i) { out.push(pool[i]); });
+    });
+    return out;
+}
 
 function tipsView() {
     const kinds = [
@@ -1105,18 +1166,61 @@ function tipsView() {
         { id: 'naseeha', label: 'نصائح' },
     ];
     const labelOf = { ayah: 'آية', hadith: 'حديث', naseeha: 'نصيحة' };
-    const items = TIPS.filter(function (tip) { return tipsFilter === 'all' || tip.kind === tipsFilter; });
+    const todaySet = dailyTips();
+    const source = tipsAll ? TIPS : todaySet;
+    const items = source.filter(function (tip) { return tipsFilter === 'all' || tip.kind === tipsFilter; });
     const cards = items.map(function (tip) {
         return '<div class="tip ' + tip.kind + '">'
             + '<span class="tip-kind">' + labelOf[tip.kind] + '</span>'
             + '<p class="tip-text">' + esc(tip.text) + '</p>'
             + '<span class="tip-ref">' + esc(tip.ref) + '</span></div>';
     }).join('');
-    return '<div class="head"><h1>نصائح دينية</h1><span class="sub">' + TIPS.length + ' نصيحة، وكل واحدة بمصدرها</span></div>'
+    const sub = tipsAll
+        ? 'كل النصائح · ' + TIPS.length + ' بمصادرها'
+        : 'نصائح النهاردة · بتتغير لوحدها كل يوم ١٢ بالليل';
+    return '<div class="head"><h1>نصائح دينية</h1><span class="sub">' + sub + '</span></div>'
         + '<section class="card tight"><div class="chips">' + kinds.map(function (kind) {
             return '<button class="chip' + (tipsFilter === kind.id ? ' active' : '') + '" data-act="tips-filter" data-kind="' + kind.id + '">' + kind.label + '</button>';
         }).join('') + '</div></section>'
-        + '<section class="card">' + cards + '</section>';
+        + '<section class="card">' + (cards || '<p class="muted">مفيش في التصنيف ده نهاردة.</p>') + '</section>'
+        + '<section class="card tight"><button class="btn ghost wide" data-act="tips-all">'
+        + (tipsAll ? 'رجّع نصائح النهاردة' : 'شوف كل الـ' + TIPS.length + ' نصيحة') + '</button></section>';
+}
+
+/* ---------- ١١ج) أذكار بعد الصلاة ---------- */
+function salahCounts() {
+    const today = dateKey(new Date());
+    return SALAH_SEQ.map(function (item) {
+        return Math.min(state.adhkar[today + '|' + item.id] || 0, item.times);
+    });
+}
+
+function salahProgress() {
+    const counts = salahCounts();
+    const done = SALAH_SEQ.filter(function (item, i) { return counts[i] >= item.times; }).length;
+    return { done: done, total: SALAH_SEQ.length };
+}
+
+function salahView() {
+    const counts = salahCounts();
+    const prog = salahProgress();
+    const rows = SALAH_SEQ.map(function (item, i) {
+        const count = counts[i];
+        const done = count >= item.times;
+        const percent = Math.min(100, Math.round((count / item.times) * 100));
+        return '<div class="salah-row' + (done ? ' done' : '') + '">'
+            + '<div class="salah-text">' + esc(item.text) + '</div>'
+            + (item.verse ? '<p class="salah-verse">' + esc(item.verse) + '</p>' : '')
+            + '<div class="salah-foot">'
+            + '<span class="salah-count" dir="ltr">' + latn(count) + '/' + latn(item.times) + '</span>'
+            + '<div class="mini-bar"><i style="width:' + percent + '%"></i></div>'
+            + '<button class="btn ' + (done ? 'ghost' : 'gold') + ' small" data-act="salah" data-id="' + item.id + '">' + (done ? 'خلص ✓' : 'اذكر') + '</button>'
+            + '</div>'
+            + '<span class="tip-ref">' + esc(item.ref) + '</span></div>';
+    }).join('');
+    return '<div class="head"><h1>أذكار بعد الصلاة</h1><span class="sub">' + latn(prog.done) + ' من ' + latn(prog.total) + ' · بتبدأ من الأول كل يوم ١٢ بالليل</span></div>'
+        + '<section class="card">' + rows + '</section>'
+        + '<section class="card tight"><button class="btn ghost wide" data-act="salah-reset">ابدأ من الأول</button></section>';
 }
 
 /* ---------- ١٢) شاشة الختمة ---------- */
@@ -1820,7 +1924,7 @@ const appEl = document.getElementById('app');
 let tab = 'today';
 try {
     const requestedTab = new URLSearchParams(location.search).get('tab');
-    if (requestedTab && ['today', 'tasbih', 'adhkar', 'tips', 'quran', 'qibla', 'calendar', 'khatma', 'profile', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
+    if (requestedTab && ['today', 'salah', 'tasbih', 'adhkar', 'tips', 'quran', 'qibla', 'calendar', 'khatma', 'profile', 'owner'].indexOf(requestedTab) >= 0) tab = requestedTab;
 } catch (e) {}
 let adhkarSet = 'list';
 let prayNow = false;
@@ -1829,6 +1933,7 @@ let flash = '';
 
 function render() {
     if (!appEl) return;
+    ensureDay();
     if (state.user) checkAdmin();
     if (tab === 'owner' && !isAdmin()) tab = 'today';
     if (state.user && prayNow) {
@@ -1839,6 +1944,7 @@ function render() {
     const body = !state.user ? signupView()
         : tab === 'tasbih' ? tasbihView()
             : tab === 'adhkar' ? adhkarView()
+                : tab === 'salah' ? salahView()
                 : tab === 'tips' ? tipsView()
                 : tab === 'quran' ? quranView()
                     : tab === 'qibla' ? qiblaView()
@@ -1973,6 +2079,33 @@ document.addEventListener('click', function (event) {
             pulse = Date.now();
         }
         persist();
+        render();
+        return;
+    }
+    if (act === 'salah') {
+        const id = el.getAttribute('data-id');
+        const item = SALAH_SEQ.find(function (entry) { return entry.id === id; });
+        if (!item) return;
+        const key = today + '|' + id;
+        const current = state.adhkar[key] || 0;
+        if (current < item.times) {
+            state.adhkar[key] = current + 1;
+            state = bump(state, 1);
+            pulse = Date.now();
+        }
+        persist();
+        render();
+        return;
+    }
+    if (act === 'salah-reset') {
+        const prefix = today + '|';
+        SALAH_SEQ.forEach(function (item) { delete state.adhkar[prefix + item.id]; });
+        persist();
+        render();
+        return;
+    }
+    if (act === 'tips-all') {
+        tipsAll = !tipsAll;
         render();
         return;
     }
@@ -2295,6 +2428,14 @@ if ('serviceWorker' in navigator) {
         /* الملف بيشتغل عادي من غير service worker */
     });
 }
+
+setInterval(function () {
+    if (ensureDay()) render();
+}, 15000);
+
+document.addEventListener('visibilitychange', function () {
+    if (ensureDay()) render();
+});
 
 setInterval(function () {
     if (document.visibilityState !== 'visible') return;
